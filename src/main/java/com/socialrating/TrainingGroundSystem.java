@@ -29,11 +29,31 @@ import java.util.UUID;
 public final class TrainingGroundSystem {
     private static final Random RNG = new Random();
     private static final Map<UUID, Integer> TICKS_LEFT = new HashMap<>();
+    private static final Map<UUID, Long> DRILL_COOLDOWN = new HashMap<>();
 
     private TrainingGroundSystem() {}
 
     public static void clear() {
         TICKS_LEFT.clear();
+        DRILL_COOLDOWN.clear();
+    }
+
+    public static void completeDrillBoost(ServerPlayerEntity sp) {
+        if (!isOnTrainingGround(sp.getUuid())) {
+            DialogueManager.showBanner(sp, "§2СЕРЖАНТ", "§f«Молодець, ти вже у запасі — тримайся в формі!»");
+            return;
+        }
+        long now = System.currentTimeMillis();
+        if (now < DRILL_COOLDOWN.getOrDefault(sp.getUuid(), 0L)) {
+            DialogueManager.showBanner(sp, "§eПЕРЕПОЧИНЬ!", "§fНаступний норматив через кілька секунд!");
+            return;
+        }
+        DRILL_COOLDOWN.put(sp.getUuid(), now + 12_000L);
+        int cur = TICKS_LEFT.getOrDefault(sp.getUuid(), 0);
+        TICKS_LEFT.put(sp.getUuid(), Math.max(20, cur - 300)); // -15 seconds!
+        RpSystem.addUah(sp, 50, "Норматив на Полігоні!");
+        sp.getWorld().playSound(null, sp.getX(), sp.getY(), sp.getZ(), SoundEvents.ENTITY_EXPERIENCE_ORB_PICKUP, SoundCategory.PLAYERS, 1.0f, 1.5f);
+        DialogueManager.showBanner(sp, "§a✓ НОРМАТИВ ЗДАНО!", "§e-15 секунд до дембеля §fта §6+50 ₴§f!");
     }
 
     public static boolean isOnTrainingGround(UUID id) {
@@ -56,7 +76,7 @@ public final class TrainingGroundSystem {
         sw.spawnParticles(ParticleTypes.CLOUD, sp.getX(), sp.getY() + 1.0, sp.getZ(), 45, 1.5, 1.0, 1.5, 0.08);
         sw.playSound(null, sp.getX(), sp.getY(), sp.getZ(), SoundEvents.ENTITY_RAVAGER_ROAR, SoundCategory.HOSTILE, 0.9f, 1.3f);
 
-        sp.teleport(sw, poligon.getX() + 17.5, poligon.getY() + 1.2, poligon.getZ() + 6.5, 0f, 0f);
+        sp.teleport(sw, poligon.getX() + 23.5, poligon.getY() + 1.2, poligon.getZ() + 12.5, 0f, 0f);
         sp.addStatusEffect(new StatusEffectInstance(StatusEffects.BLINDNESS, 35, 0));
         if (sp.getEquippedStack(EquipmentSlot.HEAD).isEmpty()) {
             sp.equipStack(EquipmentSlot.HEAD, new ItemStack(Items.LEATHER_HELMET));
@@ -101,8 +121,8 @@ public final class TrainingGroundSystem {
             if (left % 40 == 0 && !sp.isCreative()) {
                 BlockPos poligon = SocialRatingManager.getTrainingGroundPos();
                 if (poligon != null) {
-                    BlockPos center = poligon.add(17, 1, 17);
-                    if (sp.getBlockPos().getSquaredDistance(center) > 650.0) {
+                    BlockPos center = poligon.add(24, 1, 24);
+                    if (sp.getBlockPos().getSquaredDistance(center) > 1050.0) {
                         sp.teleport(sp.getServerWorld(), center.getX() + 0.5, center.getY() + 0.5, center.getZ() + 0.5, sp.getYaw(), sp.getPitch());
                         DialogueManager.showBanner(sp, "§cСТІЙ, БОЄЦЬ!", "§fЗ полігону не втечеш! Залишилось: " + formatTime(left / 20));
                     }
@@ -120,6 +140,7 @@ public final class TrainingGroundSystem {
         sp.getWorld().playSound(null, sp.getX(), sp.getY(), sp.getZ(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundCategory.PLAYERS, 1.0f, 1.2f);
         RpSystem.addUah(sp, 220, "Пройшов підготовку на Полігоні!");
         SocialRatingManager.addRating(sp, 50, "Повернення з Полігону! +50");
+        QuestManager.completeIfStage(sp, QuestManager.Q_PASS_TCK);
         DialogueManager.showBanner(sp, "§a§l🎖 ДЕМБЕЛЬ! ТИ В МІСТІ!", "§6+220 ₴ §fта §e+50 Рейтингу! §7(Купи Бронь у Лікаря ВЛК!)");
     }
 

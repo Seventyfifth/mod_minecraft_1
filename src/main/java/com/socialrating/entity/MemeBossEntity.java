@@ -360,6 +360,7 @@ public class MemeBossEntity extends HostileEntity {
                     sp.getInventory().offerOrDrop(new ItemStack(Items.NETHERITE_INGOT, 1));
                     RpSystem.addUah(sp, 2200, "Перемога над Бароном 90-х");
                     SocialRatingManager.addRating(sp, 350, "БОСС II ПОВАЛЕНИЙ! +350");
+                    QuestManager.completeIfStage(sp, QuestManager.Q_DEFEAT_BARON);
                     sp.sendMessage(Text.literal("§6§l[🏆 БОСС II ПОВАЛЕНИЙ!] §fВипала легенда: §eЗолотий Ланцюг Авторитета §f+ таємний артефакт + §62200 ₴§f!"), false);
                 }
                 case BOSS_BLACKOUT -> {
@@ -368,6 +369,7 @@ public class MemeBossEntity extends HostileEntity {
                     sp.getInventory().offerOrDrop(new ItemStack(Items.DIAMOND, 10));
                     RpSystem.addUah(sp, 2800, "Перемога над Фантомом Блекауту");
                     SocialRatingManager.addRating(sp, 400, "БОСС III ПОВАЛЕНИЙ! +400");
+                    QuestManager.completeIfStage(sp, QuestManager.Q_DEFEAT_BLACKOUT);
                     sp.sendMessage(Text.literal("§6§l[🏆 БОСС III ПОВАЛЕНИЙ!] §fВипала легенда: §bКібер-Батарея ТЕЦ §f+ таємний артефакт + §62800 ₴§f!"), false);
                 }
                 case BOSS_BUREAUCRAT -> {
@@ -377,6 +379,7 @@ public class MemeBossEntity extends HostileEntity {
                     sp.getInventory().offerOrDrop(new ItemStack(Items.DIAMOND, 16));
                     RpSystem.addUah(sp, 5000, "Перемога над Фінальним Босом");
                     SocialRatingManager.addRating(sp, 600, "ФІНАЛЬНИЙ БОСС ПОВАЛЕНИЙ! +600");
+                    QuestManager.completeIfStage(sp, QuestManager.Q_DEFEAT_BUREAUCRAT);
                     sp.sendMessage(Text.literal("§6§l[👑 ФІНАЛЬНИЙ БОСС ПОВАЛЕНИЙ!!] §fТи здобув §eБулаву Президента §f+ таємний Дипломат + §65000 ₴§f!"), false);
                 }
             }

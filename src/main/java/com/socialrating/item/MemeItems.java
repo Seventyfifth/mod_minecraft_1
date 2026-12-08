@@ -23,6 +23,7 @@ import net.minecraft.entity.passive.IronGolemEntity;
 import net.minecraft.entity.passive.ParrotEntity;
 import net.minecraft.entity.passive.PigEntity;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.ArmorItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemGroup;
 import net.minecraft.item.ItemStack;
@@ -1105,6 +1106,36 @@ public final class MemeItems {
         }
     }));
 
+    // =========================================================================
+    // v8.0.0: 3 FULL CUSTOM UKRAINIAN ARMOR SETS (12 WEARABLE ARMOR PIECES!)
+    // =========================================================================
+    public static final Item ATB_HELMET = register("atb_helmet",
+            new ArmorItem(MemeArmorMaterials.ATB_TACTICAL, ArmorItem.Type.HELMET, new Item.Settings().maxDamage(ArmorItem.Type.HELMET.getMaxDamage(18))));
+    public static final Item ATB_CHESTPLATE = register("atb_chestplate",
+            new ArmorItem(MemeArmorMaterials.ATB_TACTICAL, ArmorItem.Type.CHESTPLATE, new Item.Settings().maxDamage(ArmorItem.Type.CHESTPLATE.getMaxDamage(18))));
+    public static final Item ATB_LEGGINGS = register("atb_leggings",
+            new ArmorItem(MemeArmorMaterials.ATB_TACTICAL, ArmorItem.Type.LEGGINGS, new Item.Settings().maxDamage(ArmorItem.Type.LEGGINGS.getMaxDamage(18))));
+    public static final Item ATB_BOOTS = register("atb_boots",
+            new ArmorItem(MemeArmorMaterials.ATB_TACTICAL, ArmorItem.Type.BOOTS, new Item.Settings().maxDamage(ArmorItem.Type.BOOTS.getMaxDamage(18))));
+
+    public static final Item PIXEL_HELMET = register("pixel_helmet",
+            new ArmorItem(MemeArmorMaterials.ZSU_PIXEL, ArmorItem.Type.HELMET, new Item.Settings().maxDamage(ArmorItem.Type.HELMET.getMaxDamage(34))));
+    public static final Item PIXEL_CHESTPLATE = register("pixel_chestplate",
+            new ArmorItem(MemeArmorMaterials.ZSU_PIXEL, ArmorItem.Type.CHESTPLATE, new Item.Settings().maxDamage(ArmorItem.Type.CHESTPLATE.getMaxDamage(34))));
+    public static final Item PIXEL_LEGGINGS = register("pixel_leggings",
+            new ArmorItem(MemeArmorMaterials.ZSU_PIXEL, ArmorItem.Type.LEGGINGS, new Item.Settings().maxDamage(ArmorItem.Type.LEGGINGS.getMaxDamage(34))));
+    public static final Item PIXEL_BOOTS = register("pixel_boots",
+            new ArmorItem(MemeArmorMaterials.ZSU_PIXEL, ArmorItem.Type.BOOTS, new Item.Settings().maxDamage(ArmorItem.Type.BOOTS.getMaxDamage(34))));
+
+    public static final Item OLIGARCH_HELMET = register("oligarch_helmet",
+            new ArmorItem(MemeArmorMaterials.OLIGARCH_CYBER, ArmorItem.Type.HELMET, new Item.Settings().maxDamage(ArmorItem.Type.HELMET.getMaxDamage(45))));
+    public static final Item OLIGARCH_CHESTPLATE = register("oligarch_chestplate",
+            new ArmorItem(MemeArmorMaterials.OLIGARCH_CYBER, ArmorItem.Type.CHESTPLATE, new Item.Settings().maxDamage(ArmorItem.Type.CHESTPLATE.getMaxDamage(45))));
+    public static final Item OLIGARCH_LEGGINGS = register("oligarch_leggings",
+            new ArmorItem(MemeArmorMaterials.OLIGARCH_CYBER, ArmorItem.Type.LEGGINGS, new Item.Settings().maxDamage(ArmorItem.Type.LEGGINGS.getMaxDamage(45))));
+    public static final Item OLIGARCH_BOOTS = register("oligarch_boots",
+            new ArmorItem(MemeArmorMaterials.OLIGARCH_CYBER, ArmorItem.Type.BOOTS, new Item.Settings().maxDamage(ArmorItem.Type.BOOTS.getMaxDamage(45))));
+
     public static final Item KOLOMOYSKY_SPAWN_EGG = register("kolomoysky_spawn_egg",
             new SpawnEggItem(MemeEntities.KOLOMOYSKY, 0x1E293B, 0x10B981, new Item.Settings()));
 
@@ -1192,6 +1223,18 @@ public final class MemeItems {
                         entries.add(TRAFFIC_CONE);
                         entries.add(DEPUTY_BRIEFCASE);
                         entries.add(QUANTUM_DUMPLING);
+                        entries.add(ATB_HELMET);
+                        entries.add(ATB_CHESTPLATE);
+                        entries.add(ATB_LEGGINGS);
+                        entries.add(ATB_BOOTS);
+                        entries.add(PIXEL_HELMET);
+                        entries.add(PIXEL_CHESTPLATE);
+                        entries.add(PIXEL_LEGGINGS);
+                        entries.add(PIXEL_BOOTS);
+                        entries.add(OLIGARCH_HELMET);
+                        entries.add(OLIGARCH_CHESTPLATE);
+                        entries.add(OLIGARCH_LEGGINGS);
+                        entries.add(OLIGARCH_BOOTS);
                         entries.add(KOLOMOYSKY_SPAWN_EGG);
                         entries.add(POLICE_SPAWN_EGG);
                         entries.add(DOCTOR_SPAWN_EGG);
@@ -1235,7 +1278,7 @@ public final class MemeItems {
     }
 
     public static void init() {
-        // Static fields perform registration when class loads
+        MemeArmorMaterials.init();
     }
 
     @FunctionalInterface

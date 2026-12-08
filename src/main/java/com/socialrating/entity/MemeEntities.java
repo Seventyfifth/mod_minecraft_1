@@ -65,6 +65,22 @@ public final class MemeEntities {
                     .build()
     );
 
+    public static final EntityType<ShahedDroneEntity> SHAHED_DRONE = Registry.register(
+            Registries.ENTITY_TYPE,
+            Identifier.of(SocialRatingMod.MOD_ID, "shahed_drone"),
+            EntityType.Builder.create(ShahedDroneEntity::new, SpawnGroup.MONSTER)
+                    .dimensions(2.0f, 1.1f)
+                    .build()
+    );
+
+    public static final EntityType<BallisticMissileEntity> BALLISTIC_MISSILE = Registry.register(
+            Registries.ENTITY_TYPE,
+            Identifier.of(SocialRatingMod.MOD_ID, "ballistic_missile"),
+            EntityType.Builder.create(BallisticMissileEntity::new, SpawnGroup.MONSTER)
+                    .dimensions(1.4f, 3.2f)
+                    .build()
+    );
+
     private MemeEntities() {}
 
     public static void init() {
@@ -75,5 +91,7 @@ public final class MemeEntities {
         FabricDefaultAttributeRegistry.register(TCK_OFFICER, TckOfficerEntity.createTckAttributes());
         FabricDefaultAttributeRegistry.register(BOUNCER, BouncerEntity.createBouncerAttributes());
         FabricDefaultAttributeRegistry.register(MEME_BOSS, MemeBossEntity.createBossAttributes());
+        FabricDefaultAttributeRegistry.register(SHAHED_DRONE, ShahedDroneEntity.createDroneAttributes());
+        FabricDefaultAttributeRegistry.register(BALLISTIC_MISSILE, BallisticMissileEntity.createMissileAttributes());
     }
 }

@@ -119,7 +119,14 @@ public final class DialogueManager {
 
             case "blackmarket_npc" -> {
                 if (choice == 0) {
-                    buyItem(sp, MemeItems.FLIPPER_ZERO, 1, 650, "Фліппер-Зеро");
+                    if (RpSystem.spendUah(sp, 650)) {
+                        sp.getInventory().offerOrDrop(new ItemStack(MemeItems.FLIPPER_ZERO, 1));
+                        playOk(sp);
+                        showBanner(sp, "§aКУПЛЕНО: Фліппер-Зеро", "§6-650 ₴ §f— зламуй сейф ПриватБанку!");
+                        QuestManager.completeIfStage(sp, QuestManager.Q_BUY_FLIPPER);
+                    } else {
+                        showBanner(sp, "§cНЕДОСТАТНЬО ₴", "§fПотрібно §6650 ₴");
+                    }
                 } else if (choice == 1) {
                     buyItem(sp, MemeItems.FAKE_PASSPORT, 1, 450, "Підробний Паспорт");
                 } else if (choice == 2) {
@@ -133,6 +140,18 @@ public final class DialogueManager {
                 if (choice == 0) buyItem(sp, MemeItems.ENERGY_DRINK, 1, 130, "Енергетик Non-Stop");
                 else if (choice == 1) buyItem(sp, MemeItems.ATB_BAG, 1, 300, "Пакет АТБ");
                 else if (choice == 2) buyItem(sp, MemeItems.POWERBANK, 1, 350, "Павербанк");
+                else if (choice == 3) {
+                    if (RpSystem.spendUah(sp, 450)) {
+                        sp.getInventory().offerOrDrop(new ItemStack(MemeItems.ATB_HELMET, 1));
+                        sp.getInventory().offerOrDrop(new ItemStack(MemeItems.ATB_CHESTPLATE, 1));
+                        sp.getInventory().offerOrDrop(new ItemStack(MemeItems.ATB_LEGGINGS, 1));
+                        sp.getInventory().offerOrDrop(new ItemStack(MemeItems.ATB_BOOTS, 1));
+                        playOk(sp);
+                        showBanner(sp, "§9👕 БРОНЯ «АТБ-ТАКТІКАЛ»!", "§fПовний комплект видано (-450 ₴)! Бонус: Швидкість!");
+                    } else {
+                        showBanner(sp, "§cНЕДОСТАТНЬО ₴", "§fПовний комплект АТБ-Тактікал коштує 450 ₴!");
+                    }
+                }
             }
 
             case "shop_ashot" -> {
@@ -171,15 +190,26 @@ public final class DialogueManager {
                 if (choice == 0) {
                     if (!sp.getInventory().contains(new ItemStack(Items.BOW))) {
                         sp.getInventory().offerOrDrop(new ItemStack(Items.BOW, 1));
-                        sp.getInventory().offerOrDrop(new ItemStack(Items.ARROW, 16));
+                        sp.getInventory().offerOrDrop(new ItemStack(Items.ARROW, 24));
                         playOk(sp);
-                        showBanner(sp, "§2ЗБРОЮ ВИДАНО!", "§fСтріляй по мішенях або чекай дембель!");
+                        showBanner(sp, "§2ЗБРОЮ ВИДАНО!", "§fСтріляй по мішенях (кожне влучання скорочує термін!)");
                     } else {
-                        showBanner(sp, "§2СЕРЖАНТ", "§f«Віджимайся, боєць! Скоро повернемо в місто!»");
+                        TrainingGroundSystem.completeDrillBoost(sp);
                     }
                 } else if (choice == 1) {
+                    if (RpSystem.spendUah(sp, 950)) {
+                        sp.getInventory().offerOrDrop(new ItemStack(MemeItems.PIXEL_HELMET, 1));
+                        sp.getInventory().offerOrDrop(new ItemStack(MemeItems.PIXEL_CHESTPLATE, 1));
+                        sp.getInventory().offerOrDrop(new ItemStack(MemeItems.PIXEL_LEGGINGS, 1));
+                        sp.getInventory().offerOrDrop(new ItemStack(MemeItems.PIXEL_BOOTS, 1));
+                        playOk(sp);
+                        showBanner(sp, "§2🪖 БРОНЯ «ММ-14 ПІКСЕЛЬ»!", "§fПовний комплект видано (-950 ₴)! Бонус: NVG + Стійкість + Сила!");
+                    } else {
+                        showBanner(sp, "§cПОТРІБНО 950 ₴", "§fПовний комплект Тактичної Броні «Піксель» коштує 950 ₴!");
+                    }
+                } else if (choice == 2) {
                     int left = TrainingGroundSystem.getSecondsLeft(sp);
-                    showBanner(sp, "§eДО ДЕМБЕЛЯ: " + left + " СЕК", "§fПісля завершення ти автоматично повернешся на Площу!");
+                    showBanner(sp, "§eДО ДЕМБЕЛЯ: " + left + " СЕК", "§fВиконуй вправи або стріляй по мішенях!");
                 }
             }
 

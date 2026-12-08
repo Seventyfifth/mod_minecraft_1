@@ -1,5 +1,7 @@
 package com.socialrating;
 
+import com.socialrating.client.BallisticMissileModel;
+import com.socialrating.client.BallisticMissileRenderer;
 import com.socialrating.client.BikeMusicSoundInstance;
 import com.socialrating.client.ClientRatingState;
 import com.socialrating.client.DiiaPhoneScreen;
@@ -8,6 +10,8 @@ import com.socialrating.client.MemeBossRenderer;
 import com.socialrating.client.NpcDialogueScreen;
 import com.socialrating.client.PresidentBikeModel;
 import com.socialrating.client.PresidentBikeRenderer;
+import com.socialrating.client.ShahedDroneModel;
+import com.socialrating.client.ShahedDroneRenderer;
 import com.socialrating.client.SimpleBipedRenderer;
 import com.socialrating.client.SlotMachineScreen;
 import com.socialrating.entity.MemeEntities;
@@ -86,6 +90,10 @@ public class SocialRatingClient implements ClientModInitializer {
         EntityRendererRegistry.register(MemeEntities.MEME_BOSS, MemeBossRenderer::new);
         EntityModelLayerRegistry.registerModelLayer(PresidentBikeRenderer.MODEL_LAYER, PresidentBikeModel::getTexturedModelData);
         EntityRendererRegistry.register(MemeEntities.PRESIDENT_BIKE, PresidentBikeRenderer::new);
+        EntityModelLayerRegistry.registerModelLayer(ShahedDroneRenderer.MODEL_LAYER, ShahedDroneModel::getTexturedModelData);
+        EntityRendererRegistry.register(MemeEntities.SHAHED_DRONE, ShahedDroneRenderer::new);
+        EntityModelLayerRegistry.registerModelLayer(BallisticMissileRenderer.MODEL_LAYER, BallisticMissileModel::getTexturedModelData);
+        EntityRendererRegistry.register(MemeEntities.BALLISTIC_MISSILE, BallisticMissileRenderer::new);
         HudRenderCallback.EVENT.register(this::renderSocialRatingHud);
 
         // Start/stop looping 3D "Слуга Народа" soundtrack for ANY ridden bicycle nearby (works for all friends in multiplayer!)

@@ -81,13 +81,11 @@ public class SocialRatingMod implements ModInitializer {
             DialogueManager.showBanner(p, "§6§l🇺🇦 МЕГАПОЛІС НЕЗЛАМНОСТІ", "§f1024×1024 • Відкрий Смартфон «Дія» (ПКМ)!");
         });
 
-        // Shahed Drone Kill Reward & Legacy Boss Handler!
+        // Legacy Boss Handler (3D ShahedDroneEntity handles its own onDeath reward cleanly!)
         ServerLivingEntityEvents.AFTER_DEATH.register((entity, damageSource) -> {
             if (entity.getCustomName() != null) {
                 String cname = entity.getCustomName().getString();
-                if (cname.contains("Шахед") && damageSource.getAttacker() instanceof ServerPlayerEntity killer) {
-                    AirRaidSystem.onDroneShotDown(killer, entity);
-                } else if (!(entity instanceof MemeBossEntity) && cname.contains("ГЛАВА ПОДАТКОВОЇ")) {
+                if (!(entity instanceof MemeBossEntity) && cname.contains("ГЛАВА ПОДАТКОВОЇ")) {
                     if (damageSource.getAttacker() instanceof ServerPlayerEntity sp) {
                         QuestManager.completeIfStage(sp, QuestManager.Q_DEFEAT_BOSS);
                     }

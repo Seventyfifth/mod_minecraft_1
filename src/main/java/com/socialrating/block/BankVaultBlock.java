@@ -64,6 +64,7 @@ public class BankVaultBlock extends Block {
             sp.getInventory().offerOrDrop(new ItemStack(Items.EMERALD, emeralds));
             RpSystem.addWanted(sp, 4, "Пограбування Сейфу ПриватБанку!");
             SocialRatingManager.addRating(sp, -180, "ПОГРАБУВАННЯ БАНКУ! -180", MemeItems.ANIM_FLIPPER);
+            com.socialrating.QuestManager.completeIfStage(sp, com.socialrating.QuestManager.Q_HEIST_VAULT);
 
             sw.playSound(null, pos, SoundEvents.ENTITY_RAVAGER_ROAR, SoundCategory.BLOCKS, 1.3f, 1.35f);
             sw.playSound(null, pos, SoundEvents.BLOCK_ANVIL_LAND, SoundCategory.BLOCKS, 1.1f, 1.2f);

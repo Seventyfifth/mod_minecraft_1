@@ -231,10 +231,14 @@ public final class RpSystem {
     }
 
     public static void clearWanted(ServerPlayerEntity p, String reason) {
+        int prev = getWanted(p);
         WANTED.put(p.getUuid(), 0);
         sync(p);
+        if (prev > 0) {
+            QuestManager.completeIfStage(p, QuestManager.Q_CLEAR_WANTED);
+        }
         if (reason != null && !reason.isEmpty()) {
-            p.sendMessage(Text.literal("§a§l[РОЗШУК ЗНЯТО] §f" + reason), false);
+            DialogueManager.showBanner(p, "§a§lРОЗШУК ЗНЯТО!", "§f" + reason);
         }
     }
 
@@ -277,6 +281,7 @@ public final class RpSystem {
                 BANK_UAH.put(p.getUuid(), getBankUah(p) + amt);
                 p.getWorld().playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.ENTITY_CAT_PURREOW, SoundCategory.PLAYERS, 0.9f, 1.2f);
                 p.sendMessage(Text.literal("§8§l[💳 МОНОБАНК] §aПокладено +" + amt + " ₴ на депозит (+5% кожні 4 хв)!"), true);
+                QuestManager.completeIfStage(p, QuestManager.Q_MONO_DEPOSIT);
                 sync(p);
             }
             case ACT_BANK_WITHDRAW -> {
@@ -345,6 +350,7 @@ public final class RpSystem {
                 int pay = PROF_SALARY[prof];
                 addUah(p, pay, "Зарплата: " + PROF_NAMES[prof]);
                 SocialRatingManager.addRating(p, 20, "Чесна праця! +20");
+                QuestManager.completeIfStage(p, QuestManager.Q_FIRST_JOB);
                 p.getWorld().playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.ENTITY_PLAYER_LEVELUP, SoundCategory.PLAYERS, 0.9f, 1.35f);
             }
             case ACT_START_DELIVERY -> startCourierDelivery(p);
@@ -495,6 +501,7 @@ public final class RpSystem {
                     addUah(p, ord.rewardUah, "Доставка в " + ord.targetName);
                     addEnergy(p, -10);
                     SocialRatingManager.addRating(p, 35, "Вчасна доставка! +35");
+                    QuestManager.completeIfStage(p, QuestManager.Q_FIRST_DELIVERY);
                     p.getWorld().playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundCategory.PLAYERS, 0.8f, 1.3f);
                     if (p.getWorld() instanceof ServerWorld sw) {
                         sw.spawnParticles(ParticleTypes.HAPPY_VILLAGER, p.getX(), p.getY() + 1.5, p.getZ(), 20, 0.7, 0.7, 0.7, 0.1);
@@ -558,6 +565,46 @@ public final class RpSystem {
                 } else if (stars >= 4 && globalTick % 300 == 0 && !CourtSystem.isInTrial(id)) {
                     spawnWantedPoliceSquad(p, 1);
                 }
+            }
+
+            // 7. v8.0.0 Custom Ukrainian Armor Set Bonuses + Story Progression Checks (every 2 sec)!
+            if (globalTick % 40 == 0) {
+                tickArmorSetBonusesAndQuests(p, globalTick);
+            }
+        }
+    }
+
+    private static void tickArmorSetBonusesAndQuests(ServerPlayerEntity p, int globalTick) {
+        if (getUah(p) + getBankUah(p) >= 2000) {
+            QuestManager.completeIfStage(p, QuestManager.Q_REACH_CAPITAL);
+        }
+
+        int atbCount = 0, pixelCount = 0, oliCount = 0;
+        for (ItemStack armor : p.getArmorItems()) {
+            if (armor.isOf(MemeItems.ATB_HELMET) || armor.isOf(MemeItems.ATB_CHESTPLATE)
+                    || armor.isOf(MemeItems.ATB_LEGGINGS) || armor.isOf(MemeItems.ATB_BOOTS)) atbCount++;
+            if (armor.isOf(MemeItems.PIXEL_HELMET) || armor.isOf(MemeItems.PIXEL_CHESTPLATE)
+                    || armor.isOf(MemeItems.PIXEL_LEGGINGS) || armor.isOf(MemeItems.PIXEL_BOOTS)) pixelCount++;
+            if (armor.isOf(MemeItems.OLIGARCH_HELMET) || armor.isOf(MemeItems.OLIGARCH_CHESTPLATE)
+                    || armor.isOf(MemeItems.OLIGARCH_LEGGINGS) || armor.isOf(MemeItems.OLIGARCH_BOOTS)) oliCount++;
+        }
+
+        if (atbCount >= 1) QuestManager.completeIfStage(p, QuestManager.Q_EQUIP_ATB_ARMOR);
+        if (pixelCount >= 1) QuestManager.completeIfStage(p, QuestManager.Q_EQUIP_PIXEL_ARMOR);
+        if (oliCount >= 1) QuestManager.completeIfStage(p, QuestManager.Q_EQUIP_OLIGARCH_ARMOR);
+
+        if (atbCount == 4) {
+            p.addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED, 70, 0, true, false));
+        } else if (pixelCount == 4) {
+            p.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE, 70, 0, true, false));
+            p.addStatusEffect(new StatusEffectInstance(StatusEffects.STRENGTH, 70, 0, true, false));
+            p.addStatusEffect(new StatusEffectInstance(StatusEffects.NIGHT_VISION, 260, 0, true, false));
+        } else if (oliCount == 4) {
+            p.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE, 70, 1, true, false));
+            p.addStatusEffect(new StatusEffectInstance(StatusEffects.STRENGTH, 70, 1, true, false));
+            p.addStatusEffect(new StatusEffectInstance(StatusEffects.REGENERATION, 70, 0, true, false));
+            if (globalTick % 600 == 0) {
+                addUah(p, 25, "Дивіденди Броні Олігарха!");
             }
         }
     }

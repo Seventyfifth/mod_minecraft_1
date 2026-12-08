@@ -228,13 +228,13 @@ public final class SocialRatingManager {
                     );
                     setCityAnchorsV7(
                             c,
-                            c.add(15, -7, -19),
-                            c.add(15, -7, 17),
-                            c.add(-49, -7, -19),
-                            c.add(47, -7, -19),
+                            c.add(14, -7, -20),
+                            c.add(14, -7, 18),
+                            c.add(-52, -7, -20),
+                            c.add(48, -7, -20),
                             c.add(-25, -13, -25),
                             c.add(22, 0, 12),
-                            c.add(540, 0, -16)
+                            c.add(540, 0, -24)
                     );
                     CityDistrictStreamer.markCoreGenerated();
                 }
