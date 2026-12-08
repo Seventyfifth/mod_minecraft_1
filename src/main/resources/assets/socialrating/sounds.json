@@ -1,0 +1,35 @@
+{
+  "kolomoysky_coffee": {
+    "subtitle": "Коломойский: Кофе идёшь пить?",
+    "sounds": [
+      "socialrating:kolomoysky/coffee"
+    ]
+  },
+  "kolomoysky_deal": {
+    "subtitle": "Коломойский: О, нормальная тема!",
+    "sounds": [
+      "socialrating:kolomoysky/deal"
+    ]
+  },
+  "kolomoysky_angry": {
+    "subtitle": "Коломойский: Ты шо, попутал?!",
+    "sounds": [
+      "socialrating:kolomoysky/angry"
+    ]
+  },
+  "kolomoysky_idle": {
+    "subtitle": "Коломойский что-то говорит…",
+    "sounds": [
+      "socialrating:kolomoysky/idle"
+    ]
+  },
+  "sluga_naroda_theme": {
+    "subtitle": "♪ Слуга Народа — Саундтрек ♪",
+    "sounds": [
+      {
+        "name": "socialrating:music/sluga_naroda",
+        "stream": true
+      }
+    ]
+  }
+}

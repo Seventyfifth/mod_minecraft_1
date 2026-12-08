@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "package": "com.socialrating.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [],
+  "client": [
+    "HeldItemRendererMixin",
+    "AbstractClientPlayerEntityMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
