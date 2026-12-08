@@ -122,18 +122,17 @@ public class MysteryCityBlock extends Block {
                 }
             }
             case TYPE_CURSED_BENCH -> {
-                if (now < COOLDOWNS.getOrDefault(id, 0L)) {
-                    sp.sendMessage(Text.literal("§e§l[🪑 ЛАВКА] §fПосиди трохи спокійно…"), true);
-                    return ActionResult.SUCCESS;
-                }
-                COOLDOWNS.put(id, now + 15_000L);
-                RpSystem.addEnergy(sp, 35);
-                sp.heal(6.0f);
+                // Smoothly seat player right on top of the 3D Park Bench & open Interactive Bench RPG Dialogue!
+                sp.teleport(sw, pos.getX() + 0.5, pos.getY() + 0.55, pos.getZ() + 0.5, sp.getYaw(), 0f);
                 List<ServerPlayerEntity> all = sw.getServer().getPlayerManager().getPlayerList();
                 String someone = all.isEmpty() ? sp.getName().getString() : all.get(RNG.nextInt(all.size())).getName().getString();
                 String line = String.format(GRANNY_GOSSIP[RNG.nextInt(GRANNY_GOSSIP.length)], someone);
-                sw.playSound(null, pos, SoundEvents.ENTITY_VILLAGER_YES, SoundCategory.BLOCKS, 0.9f, 1.0f);
-                sp.sendMessage(Text.literal("§e§l[🪑 ЛАВКА ПЛІТОК] §f" + line + " §a(+35% Енергії)"), false);
+                com.socialrating.DialogueManager.open(sp, "bench_dialogue", "§e§l🪑 ЛАВКА БІЛЯ ПІД'ЇЗДУ", 0xFFF59E0B,
+                        "Ти присів на дерев'яну лавку перепочити. " + line,
+                        "😴 Перепочити на лавці (+45% Енергії та лікування)",
+                        "🌻 Погодувати голубів (+25 Рейтингу та шанс знайти ₴)",
+                        "📰 Дізнатися актуальну ціль сюжету",
+                        "Встати");
             }
             case TYPE_DISCO_FLOOR -> {
                 triggerDiscoTile(sw, pos, sp);

@@ -1,1 +1,13 @@
-{"parent":"minecraft:block/cube_all","textures":{"all":"socialrating:block/metro_turnstile"}}
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "front": "socialrating:block/metro_turnstile",
+    "metal": "socialrating:block/machine_metal",
+    "particle": "socialrating:block/metro_turnstile"
+  },
+  "elements": [
+    { "from": [5, 0, 2], "to": [11, 13, 14], "faces": { "north":{"texture":"#front"},"south":{"texture":"#front"},"east":{"texture":"#metal"},"west":{"texture":"#metal"},"up":{"texture":"#front"},"down":{"texture":"#metal"} } },
+    { "from": [0, 8, 7], "to": [5, 10, 9], "faces": { "north":{"texture":"#front"},"south":{"texture":"#front"},"east":{"texture":"#metal"},"west":{"texture":"#metal"},"up":{"texture":"#front"},"down":{"texture":"#metal"} } },
+    { "from": [11, 8, 7], "to": [16, 10, 9], "faces": { "north":{"texture":"#front"},"south":{"texture":"#front"},"east":{"texture":"#metal"},"west":{"texture":"#metal"},"up":{"texture":"#front"},"down":{"texture":"#metal"} } }
+  ]
+}

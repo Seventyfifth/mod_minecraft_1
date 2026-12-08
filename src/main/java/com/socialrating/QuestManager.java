@@ -104,11 +104,26 @@ public final class QuestManager {
         int current = getStage(player);
         if (current != requiredStage) return;
 
+        // Smooth Act Progression Gating (so story unfolds naturally instead of all in 2 minutes!)
+        if (requiredStage == Q_OPEN_PARCEL && RpSystem.getUah(player) + RpSystem.getBankUah(player) < 350) {
+            DialogueManager.showBanner(player, "§eАКТ II ЗАБЛОКОВАНО", "§fЗароби 350+ ₴ (Смартфон → Робота/Кур'єр), щоб відкрити наступний акт!");
+            return;
+        }
+        if (requiredStage == Q_GET_EXEMPTION && SocialRatingManager.getRating(player) < 1100) {
+            DialogueManager.showBanner(player, "§eАКТ III ЗАБЛОКОВАНО", "§fПідніми Соціальний Рейтинг до 1100+, щоб перейти далі!");
+            return;
+        }
+        if (requiredStage == Q_FINALE_INAUGURATION && RpSystem.countDefeatedBosses(player) < 2) {
+            DialogueManager.showBanner(player, "§eФІНАЛ ЗАБЛОКОВАНО", "§fПотрібно здолати щонайменше 2 Босів міста (зараз: " + RpSystem.countDefeatedBosses(player) + "/4)!");
+            return;
+        }
+
         int next = current + 1;
         PROGRESS.put(player.getUuid(), next);
 
         player.getWorld().playSound(null, player.getX(), player.getY(), player.getZ(),
                 SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundCategory.PLAYERS, 0.9f, 1.15f);
+        DialogueManager.showBanner(player, "§a§l✓ ГЛАВУ " + (requiredStage + 1) + "/15 ПРОЙДЕНО!", "§eДалі: §f" + getQuestLabel(player));
 
         switch (requiredStage) {
             case Q_TALK_DIIA -> {

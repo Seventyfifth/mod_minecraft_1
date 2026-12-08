@@ -77,10 +77,10 @@ public class BossTerminalBlock extends Block {
     private static int detectBossType(BlockPos pos) {
         BlockPos origin = SocialRatingManager.getCityOrigin();
         if (origin != null) {
-            BlockPos arenaTax = origin.add(11, -12, 25);
-            BlockPos arenaBaron = origin.add(10, -12, 30);
-            BlockPos arenaBlackout = origin.add(44, 0, 1);
-            BlockPos arenaBureaucrat = origin.add(34, -12, 31);
+            BlockPos arenaTax = origin.add(-25, -13, -25);
+            BlockPos arenaBaron = origin.add(-28, -13, 12);
+            BlockPos arenaBlackout = origin.add(40, 0, -56);
+            BlockPos arenaBureaucrat = origin.add(22, -13, 12);
 
             double d0 = pos.getSquaredDistance(arenaTax);
             double d1 = pos.getSquaredDistance(arenaBaron);
@@ -88,7 +88,7 @@ public class BossTerminalBlock extends Block {
             double d3 = pos.getSquaredDistance(arenaBureaucrat);
 
             double min = Math.min(Math.min(d0, d1), Math.min(d2, d3));
-            if (min < 225.0) {
+            if (min < 400.0) {
                 if (min == d0) return MemeBossEntity.BOSS_TAX;
                 if (min == d1) return MemeBossEntity.BOSS_BARON;
                 if (min == d2) return MemeBossEntity.BOSS_BLACKOUT;

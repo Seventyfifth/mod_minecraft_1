@@ -1,4 +1,12 @@
 {
-  "parent": "minecraft:block/cube_all",
-  "textures": { "all": "socialrating:block/mystery_vending" }
+  "parent": "minecraft:block/block",
+  "textures": {
+    "front": "socialrating:block/mystery_vending",
+    "metal": "socialrating:block/machine_metal",
+    "particle": "socialrating:block/mystery_vending"
+  },
+  "elements": [
+    { "from": [1, 0, 2], "to": [15, 16, 15], "faces": { "north":{"texture":"#front"},"south":{"texture":"#metal"},"east":{"texture":"#metal"},"west":{"texture":"#metal"},"up":{"texture":"#metal"},"down":{"texture":"#metal"} } },
+    { "from": [2, 15, 1], "to": [14, 16, 2], "faces": { "north":{"texture":"#front"},"south":{"texture":"#metal"},"east":{"texture":"#metal"},"west":{"texture":"#metal"},"up":{"texture":"#front"},"down":{"texture":"#metal"} } }
+  ]
 }

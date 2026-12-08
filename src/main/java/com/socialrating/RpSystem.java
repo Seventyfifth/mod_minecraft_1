@@ -258,10 +258,10 @@ public final class RpSystem {
         BlockPos o = SocialRatingManager.getCityOrigin();
         String coords = (o == null)
                 ? "Місто не знайдено"
-                : ("Площа:" + (o.getX() + 30) + "," + (o.getZ() + 26)
-                + " | Приват:" + (o.getX() + 6) + "," + (o.getZ() + 18)
-                + " | ТЕЦ-5:" + (o.getX() + 48) + "," + (o.getZ() + 5)
-                + " | Ринок:" + (o.getX() + 6) + "," + (o.getZ() + 44));
+                : ("Майдан:" + o.getX() + "," + o.getZ()
+                + " | Приват:" + (o.getX() - 21) + "," + (o.getZ() - 20)
+                + " | ТЕЦ-5:" + (o.getX() + 48) + "," + (o.getZ() - 48)
+                + " | Суд:" + (o.getX() + 30) + "," + (o.getZ() + 20));
         ServerPlayNetworking.send(p, new RpPayloads.OpenPhoneScreenPayload(delText, coords));
     }
 
@@ -364,10 +364,10 @@ public final class RpSystem {
                 BlockPos o = SocialRatingManager.getCityOrigin();
                 if (o == null) return;
                 if (spendUah(p, 100)) {
-                    BlockPos apt = o.add(5, 1, 5);
+                    BlockPos apt = o.add(-22, 1, -48);
                     p.dismountVehicle();
                     p.teleport(p.getServerWorld(), apt.getX() + 0.5, apt.getY() + 0.2, apt.getZ() + 0.5, 0f, 0f);
-                    p.sendMessage(Text.literal("§e§l[🚕 UKLON ТАКСІ] §fДоставлено до твоєї Квартири! (-100 ₴)"), true);
+                    DialogueManager.showBanner(p, "§e🚕 UKLON ТАКСІ", "§fДоставлено до твоєї Квартири! (-100 ₴)");
                 } else {
                     p.sendMessage(Text.literal("§c§l[🚕 ТАКСІ] §fПотрібно 100 ₴!"), true);
                 }
@@ -427,9 +427,9 @@ public final class RpSystem {
         }
         String[] names = {"ПриватБанк", "АТБ-Маркет", "Нова Пошта", "Шаурма 24/7", "Медпункт ВЛК", "Казино 777", "Вокзал УЗ", "Печерський Суд", "Підстанція ТЕЦ-5", "Чорний Ринок"};
         BlockPos[] targets = {
-                o.add(6, 1, 18), o.add(14, 1, 18), o.add(45, 1, 18), o.add(53, 1, 18),
-                o.add(5, 1, 33), o.add(14, 1, 33), o.add(47, 1, 33), o.add(38, 1, 34),
-                o.add(48, 1, 5), o.add(5, 1, 43)
+                o.add(-21, 1, -20), o.add(-41, 1, -20), o.add(30, 1, -48), o.add(14, 1, -48),
+                o.add(-42, 1, 17), o.add(-21, 1, 18), o.add(50, 1, 18), o.add(30, 1, 20),
+                o.add(48, 1, -48), o.add(-43, 1, 43)
         };
         int idx = RNG.nextInt(names.length);
         int bonus = (getProfession(p) == PROF_COURIER) ? 180 : 0;
@@ -532,7 +532,7 @@ public final class RpSystem {
 
             // 5. Energy drain (slow & fair) + Apartment rest recovery!
             if (globalTick % 160 == 0 && !p.isCreative()) {
-                if (origin != null && p.getBlockPos().getSquaredDistance(origin.add(5, 1, 5)) < 25.0) {
+                if (origin != null && p.getBlockPos().getSquaredDistance(origin.add(-22, 1, -48)) < 49.0) {
                     if (getEnergy(p) < 100) {
                         addEnergy(p, 15);
                         p.sendMessage(Text.literal("§a§l[🏠 КВАРТИРА] §fВідпочинок вдома… Енергія: §e" + getEnergy(p) + "%"), true);

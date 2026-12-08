@@ -1,4 +1,13 @@
 {
-  "parent": "minecraft:block/cube_all",
-  "textures": { "all": "socialrating:block/wish_box" }
+  "parent": "minecraft:block/block",
+  "textures": {
+    "wish": "socialrating:block/wish_box",
+    "metal": "socialrating:block/machine_metal",
+    "particle": "socialrating:block/wish_box"
+  },
+  "elements": [
+    { "from": [4, 0, 4], "to": [12, 2, 12], "faces": { "north":{"texture":"#metal"},"south":{"texture":"#metal"},"east":{"texture":"#metal"},"west":{"texture":"#metal"},"up":{"texture":"#metal"},"down":{"texture":"#metal"} } },
+    { "from": [6, 2, 6], "to": [10, 9, 10], "faces": { "north":{"texture":"#metal"},"south":{"texture":"#metal"},"east":{"texture":"#metal"},"west":{"texture":"#metal"},"up":{"texture":"#metal"},"down":{"texture":"#metal"} } },
+    { "from": [2, 9, 2], "to": [14, 15, 14], "faces": { "north":{"texture":"#wish"},"south":{"texture":"#wish"},"east":{"texture":"#wish"},"west":{"texture":"#wish"},"up":{"texture":"#wish"},"down":{"texture":"#metal"} } }
+  ]
 }

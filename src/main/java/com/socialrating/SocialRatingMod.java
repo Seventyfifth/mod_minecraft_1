@@ -11,6 +11,7 @@ import com.socialrating.entity.MemeEntities;
 import com.socialrating.entity.PresidentBikeEntity;
 import com.socialrating.entity.TckOfficerEntity;
 import com.socialrating.item.MemeItems;
+import com.socialrating.network.DialoguePayloads;
 import com.socialrating.network.RatingSyncPayload;
 import com.socialrating.network.RpPayloads;
 import com.socialrating.network.SlotPayloads;
@@ -45,10 +46,12 @@ public class SocialRatingMod implements ModInitializer {
         PayloadTypeRegistry.playS2C().register(SlotPayloads.SlotSpinResultPayload.PACKET_ID, SlotPayloads.SlotSpinResultPayload.CODEC);
         PayloadTypeRegistry.playC2S().register(SlotPayloads.SpinSlotRequestPayload.PACKET_ID, SlotPayloads.SpinSlotRequestPayload.CODEC);
 
-        // v6.0.0 Global RP & Smartphone Payloads!
+        // v6.0.0 Global RP & v7.0.0 RPG Dialogue Payloads!
         PayloadTypeRegistry.playS2C().register(RpPayloads.RpStateSyncPayload.PACKET_ID, RpPayloads.RpStateSyncPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(RpPayloads.OpenPhoneScreenPayload.PACKET_ID, RpPayloads.OpenPhoneScreenPayload.CODEC);
         PayloadTypeRegistry.playC2S().register(RpPayloads.RpActionPayload.PACKET_ID, RpPayloads.RpActionPayload.CODEC);
+        PayloadTypeRegistry.playS2C().register(DialoguePayloads.OpenDialoguePayload.PACKET_ID, DialoguePayloads.OpenDialoguePayload.CODEC);
+        PayloadTypeRegistry.playC2S().register(DialoguePayloads.DialogueChoicePayload.PACKET_ID, DialoguePayloads.DialogueChoicePayload.CODEC);
 
         ServerPlayNetworking.registerGlobalReceiver(SlotPayloads.SpinSlotRequestPayload.PACKET_ID, (payload, context) -> {
             context.server().execute(() -> SlotMachineBlock.handleServerSpin(context.player(), payload.pos()));
@@ -56,6 +59,10 @@ public class SocialRatingMod implements ModInitializer {
 
         ServerPlayNetworking.registerGlobalReceiver(RpPayloads.RpActionPayload.PACKET_ID, (payload, context) -> {
             context.server().execute(() -> RpSystem.handlePhoneAction(context.player(), payload.actionType(), payload.param()));
+        });
+
+        ServerPlayNetworking.registerGlobalReceiver(DialoguePayloads.DialogueChoicePayload.PACKET_ID, (payload, context) -> {
+            context.server().execute(() -> DialogueManager.handleChoice(context.player(), payload.dialogueId(), payload.choiceIndex()));
         });
 
         MemeSounds.init();
@@ -71,15 +78,19 @@ public class SocialRatingMod implements ModInitializer {
             ServerPlayerEntity p = handler.player;
             SocialRatingManager.ensureCityBuiltOnFirstJoin(p);
             SocialRatingManager.syncOnJoin(p);
-            p.sendMessage(Text.literal("§6§l[🇺🇦 МІСТО НЕЗЛАМНОСТІ — GLOBAL RP v6.0] §fВідкрий §bСмартфон «Дія»§f (ПКМ), щоб обрати роботу, заробляти §6₴§f, виконувати доставки та знайти §c4 Багатофазних Босів§f!"), false);
-            p.sendMessage(Text.literal(QuestManager.getStoryBriefing(p)), false);
+            DialogueManager.showBanner(p, "§6§l🇺🇦 МЕГАПОЛІС НЕЗЛАМНОСТІ", "§f1024×1024 • Відкрий Смартфон «Дія» (ПКМ)!");
         });
 
-        // Legacy fallback boss kill handler
+        // Shahed Drone Kill Reward & Legacy Boss Handler!
         ServerLivingEntityEvents.AFTER_DEATH.register((entity, damageSource) -> {
-            if (!(entity instanceof MemeBossEntity) && entity.getCustomName() != null && entity.getCustomName().getString().contains("ГЛАВА ПОДАТКОВОЇ")) {
-                if (damageSource.getAttacker() instanceof ServerPlayerEntity sp) {
-                    QuestManager.completeIfStage(sp, QuestManager.Q_DEFEAT_BOSS);
+            if (entity.getCustomName() != null) {
+                String cname = entity.getCustomName().getString();
+                if (cname.contains("Шахед") && damageSource.getAttacker() instanceof ServerPlayerEntity killer) {
+                    AirRaidSystem.onDroneShotDown(killer, entity);
+                } else if (!(entity instanceof MemeBossEntity) && cname.contains("ГЛАВА ПОДАТКОВОЇ")) {
+                    if (damageSource.getAttacker() instanceof ServerPlayerEntity sp) {
+                        QuestManager.completeIfStage(sp, QuestManager.Q_DEFEAT_BOSS);
+                    }
                 }
             }
         });
@@ -149,6 +160,19 @@ public class SocialRatingMod implements ModInitializer {
                                         SecretChaosManager.triggerFriendPrank(sender, target);
                                         return 1;
                                     })))
+                    .then(CommandManager.literal("alarm")
+                            .executes(ctx -> {
+                                AirRaidSystem.startAlarm(ctx.getSource().getServer(), AirRaidSystem.MODE_SHAHED);
+                                return 1;
+                            })
+                            .then(CommandManager.literal("drone").executes(ctx -> {
+                                AirRaidSystem.startAlarm(ctx.getSource().getServer(), AirRaidSystem.MODE_SHAHED);
+                                return 1;
+                            }))
+                            .then(CommandManager.literal("ballistic").executes(ctx -> {
+                                AirRaidSystem.startAlarm(ctx.getSource().getServer(), AirRaidSystem.MODE_BALLISTIC);
+                                return 1;
+                            })))
                     .then(CommandManager.literal("boss")
                             .then(CommandManager.argument("num", IntegerArgumentType.integer(1, 4))
                                     .executes(ctx -> {
@@ -214,6 +238,19 @@ public class SocialRatingMod implements ModInitializer {
                         }
                         return 1;
                     }))
+                    .then(CommandManager.literal("alarm")
+                            .executes(ctx -> {
+                                AirRaidSystem.startAlarm(ctx.getSource().getServer(), AirRaidSystem.MODE_SHAHED);
+                                return 1;
+                            })
+                            .then(CommandManager.literal("drone").executes(ctx -> {
+                                AirRaidSystem.startAlarm(ctx.getSource().getServer(), AirRaidSystem.MODE_SHAHED);
+                                return 1;
+                            }))
+                            .then(CommandManager.literal("ballistic").executes(ctx -> {
+                                AirRaidSystem.startAlarm(ctx.getSource().getServer(), AirRaidSystem.MODE_BALLISTIC);
+                                return 1;
+                            })))
                     .then(CommandManager.literal("boss").executes(ctx -> {
                         ServerPlayerEntity sp = ctx.getSource().getPlayerOrThrow();
                         SocialRatingManager.enterMetro2BossArena(sp);

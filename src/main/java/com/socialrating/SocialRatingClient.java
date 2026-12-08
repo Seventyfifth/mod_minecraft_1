@@ -5,12 +5,14 @@ import com.socialrating.client.ClientRatingState;
 import com.socialrating.client.DiiaPhoneScreen;
 import com.socialrating.client.KolomoyskyRenderer;
 import com.socialrating.client.MemeBossRenderer;
+import com.socialrating.client.NpcDialogueScreen;
 import com.socialrating.client.PresidentBikeModel;
 import com.socialrating.client.PresidentBikeRenderer;
 import com.socialrating.client.SimpleBipedRenderer;
 import com.socialrating.client.SlotMachineScreen;
 import com.socialrating.entity.MemeEntities;
 import com.socialrating.entity.PresidentBikeEntity;
+import com.socialrating.network.DialoguePayloads;
 import com.socialrating.network.RatingSyncPayload;
 import com.socialrating.network.RpPayloads;
 import com.socialrating.network.SlotPayloads;
@@ -51,6 +53,14 @@ public class SocialRatingClient implements ClientModInitializer {
         ClientPlayNetworking.registerGlobalReceiver(RpPayloads.OpenPhoneScreenPayload.PACKET_ID, (payload, context) -> {
             context.client().execute(() -> {
                 context.client().setScreen(new DiiaPhoneScreen(payload.deliveryText(), payload.cityCoordsText()));
+            });
+        });
+
+        ClientPlayNetworking.registerGlobalReceiver(DialoguePayloads.OpenDialoguePayload.PACKET_ID, (payload, context) -> {
+            context.client().execute(() -> {
+                context.client().setScreen(new NpcDialogueScreen(
+                        payload.dialogueId(), payload.speakerName(), payload.accentColor(), payload.bodyText(), payload.choicesPacked()
+                ));
             });
         });
 

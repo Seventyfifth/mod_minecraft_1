@@ -38,7 +38,7 @@ public final class SecretChaosManager {
     private static final Map<UUID, Integer> ATB_RAIN_TICKS = new HashMap<>();
     private static final Map<UUID, Long> FOUNTAIN_REWARD_CD = new HashMap<>();
     private static final Map<UUID, Integer> FOUNTAIN_JUMPS = new HashMap<>();
-    private static int nextEventTick = 2200; // First surprise ~1.8 min in!
+    private static int nextEventTick = 7200; // First surprise ~6 minutes in (smooth chill pacing!)
 
     private static final String[] SCAM_MESSAGES = {
             "§e§l[📱 СМС — «Служба Безпеки Банку»] §fВашу картку заблоковано! Терміново продиктуйте 3 цифри на звороті та пароль від Wi-Fi!",
@@ -132,10 +132,10 @@ public final class SecretChaosManager {
                 p.sendMessage(Text.literal("§e§l[🌙 НІЧНИЙ ХРЕЩАТИК] §fРомантичний заїзд на велосипеді! +25 ₴"), true);
             }
 
-            // 5. Secret Fountain Wish Easter Egg (jump 3 times inside Central Plaza Fountain!)
+            // 5. Secret Fountain Wish Easter Egg (jump inside Central Maidan Fountain!)
             if (globalTick % 12 == 0) {
                 BlockPos o = SocialRatingManager.getCityOrigin();
-                if (o != null && p.isTouchingWater() && p.getBlockPos().getSquaredDistance(o.add(28, 1, 24)) < 9.0) {
+                if (o != null && p.isTouchingWater() && p.getBlockPos().getSquaredDistance(o.add(0, 1, 0)) < 12.0) {
                     long now = System.currentTimeMillis();
                     if (now > FOUNTAIN_REWARD_CD.getOrDefault(id, 0L)) {
                         int c = FOUNTAIN_JUMPS.getOrDefault(id, 0) + 1;
@@ -153,11 +153,11 @@ public final class SecretChaosManager {
             }
         }
 
-        // Trigger a random unannounced funny city event every 2.5 - 4 minutes!
+        // Trigger a random unannounced funny city event every 7 - 11 minutes (smooth, never spammy!)
         if (globalTick >= nextEventTick) {
-            nextEventTick = globalTick + 2800 + RNG.nextInt(1800);
+            nextEventTick = globalTick + 8400 + RNG.nextInt(4800);
             ServerPlayerEntity victim = players.get(RNG.nextInt(players.size()));
-            if (!CourtSystem.isInTrial(victim.getUuid())) {
+            if (!CourtSystem.isInTrial(victim.getUuid()) && !TrainingGroundSystem.isOnTrainingGround(victim.getUuid())) {
                 triggerRandomSecretEvent(server, victim);
             }
         }

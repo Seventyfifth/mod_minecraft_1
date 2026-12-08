@@ -1,6 +1,7 @@
 package com.socialrating.entity;
 
 import com.socialrating.CourtSystem;
+import com.socialrating.DialogueManager;
 import com.socialrating.SocialRatingManager;
 import com.socialrating.item.MemeItems;
 import com.socialrating.sound.MemeSounds;
@@ -34,16 +35,7 @@ import net.minecraft.util.math.Box;
 import net.minecraft.world.World;
 
 public class KolomoyskyEntity extends PathAwareEntity {
-    private int coffeeCooldown = 0;
-    private int talkTimer = 140;
-
-    private static final String[] IDLE_QUOTES = {
-            "§2§l[Коломойский] §fКофе идёшь пить?",
-            "§2§l[Коломойский] §fШо ты мне рассказываешь… лучше изумруд принеси!",
-            "§2§l[Коломойский] §fНу шо там по курсу? Всё под контролем!",
-            "§2§l[Коломойский] §fНе переживай ты так, сейчас всё порешаем…",
-            "§2§l[Коломойский] §fДавай изумруд — покажу схему на 200%!"
-    };
+    private int talkTimer = 420;
 
     public KolomoyskyEntity(EntityType<? extends PathAwareEntity> entityType, World world) {
         super(entityType, world);
@@ -55,34 +47,35 @@ public class KolomoyskyEntity extends PathAwareEntity {
     public static DefaultAttributeContainer.Builder createKolomoyskyAttributes() {
         return MobEntity.createMobAttributes()
                 .add(EntityAttributes.GENERIC_MAX_HEALTH, 40.0)
-                .add(EntityAttributes.GENERIC_MOVEMENT_SPEED, 0.27);
+                .add(EntityAttributes.GENERIC_MOVEMENT_SPEED, 0.25);
     }
 
     @Override
     protected void initGoals() {
         this.goalSelector.add(0, new SwimGoal(this));
         this.goalSelector.add(1, new LookAtEntityGoal(this, PlayerEntity.class, 10.0f));
-        this.goalSelector.add(2, new WanderAroundFarGoal(this, 0.75));
+        this.goalSelector.add(2, new WanderAroundFarGoal(this, 0.55));
         this.goalSelector.add(3, new LookAroundGoal(this));
+    }
+
+    @Override
+    public boolean canImmediatelyDespawn(double distanceSquared) {
+        return false;
     }
 
     @Override
     public void tick() {
         super.tick();
         if (!this.getWorld().isClient) {
-            if (coffeeCooldown > 0) {
-                coffeeCooldown--;
-            }
             if (talkTimer > 0) {
                 talkTimer--;
             } else {
-                talkTimer = 320 + this.random.nextInt(240);
-                PlayerEntity nearest = this.getWorld().getClosestPlayer(this, 7.5);
+                talkTimer = 500 + this.random.nextInt(320);
+                PlayerEntity nearest = this.getWorld().getClosestPlayer(this, 7.0);
                 if (nearest instanceof ServerPlayerEntity sp) {
-                    String quote = IDLE_QUOTES[this.random.nextInt(IDLE_QUOTES.length)];
-                    sp.sendMessage(Text.literal(quote), false);
+                    sp.sendMessage(Text.literal("§2§l[Коломойский] §fКофе идёшь пить? (Нажми ПКМ!)"), true);
                     this.getWorld().playSound(null, this.getX(), this.getY(), this.getZ(),
-                            MemeSounds.KOLOMOYSKY_IDLE, SoundCategory.NEUTRAL, 1.0f, 1.0f);
+                            MemeSounds.KOLOMOYSKY_IDLE, SoundCategory.NEUTRAL, 0.95f, 1.0f);
                 }
             }
         }
@@ -90,32 +83,23 @@ public class KolomoyskyEntity extends PathAwareEntity {
 
     @Override
     protected ActionResult interactMob(PlayerEntity player, Hand hand) {
-        if (hand != Hand.MAIN_HAND) {
-            return ActionResult.PASS;
-        }
-        if (this.getWorld().isClient) {
-            return ActionResult.SUCCESS;
-        }
+        if (hand != Hand.MAIN_HAND) return ActionResult.PASS;
+        if (this.getWorld().isClient || !(player instanceof ServerPlayerEntity sp)) return ActionResult.SUCCESS;
 
         ItemStack held = player.getStackInHand(hand);
-        if (!(player instanceof ServerPlayerEntity sp)) {
-            return ActionResult.SUCCESS;
-        }
 
-        // 1. Interaction with Micro-Loan ("My bank — debt written off!")
+        // Special item hand-ins remain instant + on-screen banner!
         if (held.isOf(MemeItems.MICRO_LOAN)) {
             if (!player.isCreative()) held.decrement(1);
             SocialRatingManager.cancelCollectors(sp);
-            sp.getInventory().offerOrDrop(new ItemStack(Items.EMERALD, 8));
-            sp.sendMessage(Text.literal("§2§l[Коломойский] §fТа это ж мой банк! Списываем долг по дружбе, держи ещё 8 изумрудов!"), false);
-            this.getWorld().playSound(null, this.getX(), this.getY(), this.getZ(),
-                    MemeSounds.KOLOMOYSKY_DEAL, SoundCategory.NEUTRAL, 1.1f, 1.0f);
-            SocialRatingManager.addRating(sp, 100, "Списание долга по дружбе! +100");
+            sp.getInventory().offerOrDrop(new ItemStack(Items.EMERALD, 6));
+            this.getWorld().playSound(null, this.getX(), this.getY(), this.getZ(), MemeSounds.KOLOMOYSKY_DEAL, SoundCategory.NEUTRAL, 1.1f, 1.0f);
+            DialogueManager.showBanner(sp, "§2ДОЛГ СПИСАН ПО ДРУЖБЕ!", "§fКоломойский: «Та это ж мой банк! Держи 6 изумрудов!»");
+            SocialRatingManager.addRating(sp, 100, "Списание долга! +100");
             spawnParticles(ParticleTypes.HAPPY_VILLAGER, 20);
             return ActionResult.SUCCESS;
         }
 
-        // 2. Interaction with Bribe Stack (Big Oligarch Deal!)
         if (held.isOf(MemeItems.BRIBE_STACK)) {
             if (!player.isCreative()) held.decrement(1);
             sp.getInventory().offerOrDrop(new ItemStack(Items.DIAMOND, 2));
@@ -123,49 +107,22 @@ public class KolomoyskyEntity extends PathAwareEntity {
             for (VindicatorEntity v : this.getWorld().getEntitiesByClass(VindicatorEntity.class, area, LivingEntity::isAlive)) {
                 v.setTarget(null);
                 v.addStatusEffect(new StatusEffectInstance(StatusEffects.WEAKNESS, 600, 4));
-                v.setCustomName(Text.literal("§2§lОхрана на зарплате ✓"));
             }
-            sp.sendMessage(Text.literal("§2§l[Коломойский] §fВот это разговор делового человека! Держи 2 алмаза, вопрос закрыт!"), false);
-            this.getWorld().playSound(null, this.getX(), this.getY(), this.getZ(),
-                    MemeSounds.KOLOMOYSKY_DEAL, SoundCategory.NEUTRAL, 1.15f, 1.0f);
-            SocialRatingManager.addRating(sp, 400, "Деловая сделка с Олигархом! +400");
-            spawnParticles(ParticleTypes.TOTEM_OF_UNDYING, 26);
+            this.getWorld().playSound(null, this.getX(), this.getY(), this.getZ(), MemeSounds.KOLOMOYSKY_DEAL, SoundCategory.NEUTRAL, 1.15f, 1.0f);
+            DialogueManager.showBanner(sp, "§2ДЕЛОВАЯ СДЕЛКА!", "§fКоломойский: «Вот это разговор! Держи 2 алмаза!»");
+            SocialRatingManager.addRating(sp, 350, "Сделка с Олигархом! +350");
+            spawnParticles(ParticleTypes.TOTEM_OF_UNDYING, 24);
             return ActionResult.SUCCESS;
         }
 
-        // 3. Interaction with Emerald (200% Investment Roulette!)
-        if (held.isOf(Items.EMERALD)) {
-            if (!player.isCreative()) held.decrement(1);
-            this.getWorld().playSound(null, this.getX(), this.getY(), this.getZ(),
-                    MemeSounds.KOLOMOYSKY_DEAL, SoundCategory.NEUTRAL, 1.05f, 1.0f);
-            if (this.random.nextFloat() < 0.60f) {
-                sp.getInventory().offerOrDrop(new ItemStack(Items.EMERALD, 3));
-                sp.sendMessage(Text.literal("§2§l[Коломойский] §fСхема сработала! Вот твои 3 изумруда дивидендов!"), false);
-                SocialRatingManager.addRating(sp, 50, "Удачная инвестиция! +50");
-                spawnParticles(ParticleTypes.HAPPY_VILLAGER, 16);
-            } else {
-                sp.getInventory().offerOrDrop(new ItemStack(MemeItems.MICRO_LOAN, 1));
-                sp.sendMessage(Text.literal("§2§l[Коломойский] §fОй, банк временно национализировали… держи взамен бумажку на Микрозайм!"), false);
-                SocialRatingManager.addRating(sp, -30, "Изумруд «национализирован»!");
-                spawnParticles(ParticleTypes.SMOKE, 14);
-            }
-            return ActionResult.SUCCESS;
-        }
-
-        // 4. Default / Empty hand: Iconic "Кофе идёшь пить?" -> Gives Privat Coffee!
-        if (coffeeCooldown <= 0) {
-            coffeeCooldown = 160;
-            sp.getInventory().offerOrDrop(new ItemStack(MemeItems.PRIVAT_COFFEE, 1));
-            sp.sendMessage(Text.literal("§2§l[Коломойский] §fКофе идёшь пить? Держи фирменный Кофе из Привата!"), false);
-            this.getWorld().playSound(null, this.getX(), this.getY(), this.getZ(),
-                    MemeSounds.KOLOMOYSKY_COFFEE, SoundCategory.NEUTRAL, 1.1f, 1.0f);
-            SocialRatingManager.addRating(sp, 15, "Попил кофе с Коломойским!");
-            spawnParticles(ParticleTypes.HEART, 8);
-        } else {
-            sp.sendMessage(Text.literal("§2§l[Коломойский] §fПодожди, кофемашина греется… Принеси изумруд или пачку взяток!"), false);
-            this.getWorld().playSound(null, this.getX(), this.getY(), this.getZ(),
-                    MemeSounds.KOLOMOYSKY_IDLE, SoundCategory.NEUTRAL, 1.0f, 1.0f);
-        }
+        // Open real RPG Dialogue Screen with choices!
+        this.getWorld().playSound(null, this.getX(), this.getY(), this.getZ(), MemeSounds.KOLOMOYSKY_COFFEE, SoundCategory.NEUTRAL, 1.0f, 1.0f);
+        DialogueManager.open(sp, "kolomoysky_npc", "§2§l💼 ИГОРЬ КОЛОМОЙСКИЙ [ПРИВАТБАНК]", 0xFF10B981,
+                "Здарова! Кофе идёшь пить? У меня тут в главном офисе всё по красоте. Шо будем решать сегодня?",
+                "☕ Выпить фирменный Кофе из Привата (Бесплатно)",
+                "💎 Инвестировать 1 Изумруд (Получить +280 ₴ и +40 Рейтинга)",
+                "💬 Поговорить про банк и сейф",
+                "Уйти");
         return ActionResult.SUCCESS;
     }
 
@@ -173,9 +130,7 @@ public class KolomoyskyEntity extends PathAwareEntity {
     public boolean damage(DamageSource source, float amount) {
         boolean damaged = super.damage(source, amount);
         if (damaged && !this.getWorld().isClient && source.getAttacker() instanceof ServerPlayerEntity sp) {
-            sp.sendMessage(Text.literal("§c§l[Коломойский] §fА шо я здесь делаю, я тебе потом в прокуратуре расскажу! Полиция, заберите его в суд!!"), false);
-            this.getWorld().playSound(null, this.getX(), this.getY(), this.getZ(),
-                    MemeSounds.KOLOMOYSKY_ANGRY, SoundCategory.HOSTILE, 1.25f, 1.0f);
+            this.getWorld().playSound(null, this.getX(), this.getY(), this.getZ(), MemeSounds.KOLOMOYSKY_ANGRY, SoundCategory.HOSTILE, 1.25f, 1.0f);
             CourtSystem.startPoliceArrest(sp);
         }
         return damaged;
@@ -188,17 +143,11 @@ public class KolomoyskyEntity extends PathAwareEntity {
     }
 
     @Override
-    protected SoundEvent getAmbientSound() {
-        return null; // Handled cleanly by proximity talkTimer so long voice clips never overlap!
-    }
+    protected SoundEvent getAmbientSound() { return null; }
 
     @Override
-    protected SoundEvent getHurtSound(DamageSource source) {
-        return MemeSounds.KOLOMOYSKY_ANGRY;
-    }
+    protected SoundEvent getHurtSound(DamageSource source) { return MemeSounds.KOLOMOYSKY_ANGRY; }
 
     @Override
-    protected SoundEvent getDeathSound() {
-        return MemeSounds.KOLOMOYSKY_ANGRY;
-    }
+    protected SoundEvent getDeathSound() { return MemeSounds.KOLOMOYSKY_ANGRY; }
 }

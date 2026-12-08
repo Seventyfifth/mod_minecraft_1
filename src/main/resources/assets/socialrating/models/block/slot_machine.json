@@ -1,1 +1,15 @@
-{"parent":"minecraft:block/cube_all","textures":{"all":"socialrating:block/slot_machine"}}
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "front": "socialrating:block/slot_machine",
+    "metal": "socialrating:block/machine_metal",
+    "particle": "socialrating:block/slot_machine"
+  },
+  "elements": [
+    { "from": [2, 0, 3], "to": [14, 15, 14], "faces": { "north":{"texture":"#front"},"south":{"texture":"#metal"},"east":{"texture":"#metal"},"west":{"texture":"#metal"},"up":{"texture":"#metal"},"down":{"texture":"#metal"} } },
+    { "from": [2, 5, 1], "to": [14, 8, 3], "faces": { "north":{"texture":"#front"},"south":{"texture":"#metal"},"east":{"texture":"#metal"},"west":{"texture":"#metal"},"up":{"texture":"#front"},"down":{"texture":"#metal"} } },
+    { "from": [3, 15, 4], "to": [13, 16, 13], "faces": { "north":{"texture":"#front"},"south":{"texture":"#front"},"east":{"texture":"#front"},"west":{"texture":"#front"},"up":{"texture":"#front"},"down":{"texture":"#metal"} } },
+    { "from": [14, 7, 7], "to": [16, 9, 9], "faces": { "north":{"texture":"#metal"},"south":{"texture":"#metal"},"east":{"texture":"#metal"},"west":{"texture":"#metal"},"up":{"texture":"#metal"},"down":{"texture":"#metal"} } },
+    { "from": [14.5, 9, 7.5], "to": [15.5, 14, 8.5], "faces": { "north":{"texture":"#metal"},"south":{"texture":"#metal"},"east":{"texture":"#metal"},"west":{"texture":"#metal"},"up":{"texture":"#front"},"down":{"texture":"#metal"} } }
+  ]
+}

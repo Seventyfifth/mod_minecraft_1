@@ -34,6 +34,8 @@
   "block.socialrating.sign_tec5": "Вывеска «ТЭЦ-5 (220 кВ)»",
   "block.socialrating.sign_blackmarket": "Вывеска «Чёрный Рынок»",
   "block.socialrating.sign_home": "Вывеска «Квартира»",
+  "block.socialrating.sign_shelter": "Вывеска «УКРИТТЯ ↓»",
+  "block.socialrating.air_defense_turret": "Установка ПВО «Патриот»",
   "block.socialrating.ukraine_flag_block": "Флаг Украины (с Тризубом)",
   "item.socialrating.slap_glove": "Лапа Леща",
   "item.socialrating.meme_phone": "Смартфон «Дія / Моно»",

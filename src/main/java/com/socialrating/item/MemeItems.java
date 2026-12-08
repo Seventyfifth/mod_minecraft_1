@@ -710,11 +710,11 @@ public final class MemeItems {
                 int mask = RpSystem.getBossesMask(sp);
                 String b1 = ((mask & 1) != 0 ? "§a✓" : "§c✗") + " §f1. Глава Податкової: §7Бункер Метро-2 (Ключ Метро-2)";
                 String b2 = ((mask & 2) != 0 ? "§a✓" : "§c✗") + " §f2. Барон 90-х: §7Підвал під Казино 777"
-                        + (o != null ? " (X:" + (o.getX() + 14) + " Z:" + (o.getZ() + 34) + ")" : "");
+                        + (o != null ? " (X:" + (o.getX() - 21) + " Z:" + (o.getZ() + 18) + ")" : "");
                 String b3 = ((mask & 4) != 0 ? "§a✓" : "§c✗") + " §f3. Фантом Блекауту: §7Підстанція ТЕЦ-5"
-                        + (o != null ? " (X:" + (o.getX() + 48) + " Z:" + (o.getZ() + 5) + ")" : "");
+                        + (o != null ? " (X:" + (o.getX() + 48) + " Z:" + (o.getZ() - 48) + ")" : "");
                 String b4 = ((mask & 8) != 0 ? "§a✓" : "§c✗") + " §f4. Кібер-Бюрократ [ФІНАЛ]: §7Підвал під Печерським Судом"
-                        + (o != null ? " (X:" + (o.getX() + 38) + " Z:" + (o.getZ() + 35) + ")" : "");
+                        + (o != null ? " (X:" + (o.getX() + 30) + " Z:" + (o.getZ() + 20) + ")" : "");
                 sp.sendMessage(Text.literal("§6§l[🧭 БОСС-РАДАР: " + RpSystem.countDefeatedBosses(sp) + "/4]"), false);
                 sp.sendMessage(Text.literal(b1), false);
                 sp.sendMessage(Text.literal(b2), false);
@@ -1224,6 +1224,8 @@ public final class MemeItems {
                         entries.add(MemeBlocks.SIGN_TEC5);
                         entries.add(MemeBlocks.SIGN_BLACKMARKET);
                         entries.add(MemeBlocks.SIGN_HOME);
+                        entries.add(MemeBlocks.SIGN_SHELTER);
+                        entries.add(MemeBlocks.AIR_DEFENSE_TURRET);
                     })
                     .build()
     );
