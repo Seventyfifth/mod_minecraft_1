@@ -382,7 +382,7 @@ public final class MemeStructures {
                     if (!edge) continue;
                     if (z == 0 && x >= 2 && x <= 4 && y <= 2) set(world, origin, x, y, z, Blocks.AIR.getDefaultState());
                     else if (y == 3 && z == 0 && x >= 1 && x <= 5) set(world, origin, x, y, z, MemeBlocks.SIGN_BLACKMARKET.getDefaultState());
-                    else set(world, origin, x, y, z, Blocks.BLACKSTONE_BRICKS.getDefaultState());
+                    else set(world, origin, x, y, z, Blocks.POLISHED_BLACKSTONE_BRICKS.getDefaultState());
                 }
             }
         }

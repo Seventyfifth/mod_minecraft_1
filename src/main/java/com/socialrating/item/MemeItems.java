@@ -360,8 +360,8 @@ public final class MemeItems {
                 sp.sendMessage(Text.literal("§c§l[📦 НОВА ПОШТА] §aПосилка прийшла! §fВсередині 3 Смарагди та §6+220 ₴§f!"), false);
                 SocialRatingManager.addRating(sp, 35, "Отримав посилку Нової Пошти! +35", ANIM_PARCEL);
             } else if (roll < 82) {
-                sp.getInventory().offerOrDrop(new ItemStack(BORSCHT_BOWL, 2));
-                sp.getInventory().offerOrDrop(new ItemStack(ENERGY_DRINK, 1));
+                sp.getInventory().offerOrDrop(new ItemStack(MemeItems.BORSCHT_BOWL, 2));
+                sp.getInventory().offerOrDrop(new ItemStack(MemeItems.ENERGY_DRINK, 1));
                 sp.sendMessage(Text.literal("§c§l[📦 НОВА ПОШТА] §eПосилка від бабусі! §f2 Борщі з пампушками та Енергетик Non-Stop!"), false);
                 SocialRatingManager.addRating(sp, 40, "Турбота бабусі! +40", ANIM_PARCEL);
             } else {
