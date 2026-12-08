@@ -37,7 +37,7 @@ jobs:
           convert_if_present "$K_DIR" "deal" 1
           convert_if_present "$K_DIR" "angry" 1
           convert_if_present "$K_DIR" "idle" 1
-          convert_if_present "$M_DIR" "sluga_naroda" 2
+          convert_if_present "$M_DIR" "sluga_naroda" 1
 
           # Fallback placeholder OGGs only if user hasn't dropped real clips yet
           [ -f "$K_DIR/coffee.ogg" ] || ffmpeg -y -f lavfi -i "sine=frequency=520:duration=0.14" -f lavfi -i "sine=frequency=680:duration=0.18" -filter_complex "[0:a][1:a]concat=n=2:v=0:a=1" -ac 1 -c:a libvorbis -q:a 3 "$K_DIR/coffee.ogg"

@@ -18,9 +18,15 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.render.RenderTickCounter;
+import net.minecraft.util.math.Box;
+
+import java.util.HashMap;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Map;
 
 public class SocialRatingClient implements ClientModInitializer {
-    private static BikeMusicSoundInstance activeBikeMusic = null;
+    private static final Map<Integer, BikeMusicSoundInstance> ACTIVE_BIKE_MUSIC = new HashMap<>();
 
     @Override
     public void onInitializeClient() {
@@ -35,16 +41,39 @@ public class SocialRatingClient implements ClientModInitializer {
         EntityRendererRegistry.register(MemeEntities.PRESIDENT_BIKE, PresidentBikeRenderer::new);
         HudRenderCallback.EVENT.register(this::renderSocialRatingHud);
 
-        // Start/stop looping "Слуга Народа" soundtrack automatically while riding the bike!
+        // Start/stop looping 3D "Слуга Народа" soundtrack for ANY ridden bicycle nearby (works for all friends in multiplayer!)
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
-            if (client.player != null && client.player.getVehicle() instanceof PresidentBikeEntity) {
-                if (activeBikeMusic == null || activeBikeMusic.isDone() || !client.getSoundManager().isPlaying(activeBikeMusic)) {
-                    activeBikeMusic = new BikeMusicSoundInstance(client.player);
-                    client.getSoundManager().play(activeBikeMusic);
+            if (client.world == null || client.player == null) {
+                for (BikeMusicSoundInstance inst : ACTIVE_BIKE_MUSIC.values()) {
+                    client.getSoundManager().stop(inst);
                 }
-            } else if (activeBikeMusic != null) {
-                client.getSoundManager().stop(activeBikeMusic);
-                activeBikeMusic = null;
+                ACTIVE_BIKE_MUSIC.clear();
+                return;
+            }
+
+            Box searchBox = client.player.getBoundingBox().expand(32.0);
+            List<PresidentBikeEntity> nearbyBikes = client.world.getEntitiesByClass(
+                    PresidentBikeEntity.class, searchBox, b -> b.isAlive() && b.hasPassengers()
+            );
+
+            for (PresidentBikeEntity bike : nearbyBikes) {
+                int id = bike.getId();
+                BikeMusicSoundInstance existing = ACTIVE_BIKE_MUSIC.get(id);
+                if (existing == null || existing.isDone() || !client.getSoundManager().isPlaying(existing)) {
+                    BikeMusicSoundInstance sound = new BikeMusicSoundInstance(bike);
+                    ACTIVE_BIKE_MUSIC.put(id, sound);
+                    client.getSoundManager().play(sound);
+                }
+            }
+
+            Iterator<Map.Entry<Integer, BikeMusicSoundInstance>> it = ACTIVE_BIKE_MUSIC.entrySet().iterator();
+            while (it.hasNext()) {
+                Map.Entry<Integer, BikeMusicSoundInstance> entry = it.next();
+                BikeMusicSoundInstance inst = entry.getValue();
+                if (inst.isDone() || !client.getSoundManager().isPlaying(inst)) {
+                    client.getSoundManager().stop(inst);
+                    it.remove();
+                }
             }
         });
     }

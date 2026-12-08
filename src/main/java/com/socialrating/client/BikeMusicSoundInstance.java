@@ -2,43 +2,43 @@ package com.socialrating.client;
 
 import com.socialrating.entity.PresidentBikeEntity;
 import com.socialrating.sound.MemeSounds;
-import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.client.sound.MovingSoundInstance;
 import net.minecraft.client.sound.SoundInstance;
 import net.minecraft.sound.SoundCategory;
 
 /**
- * Looping "Слуга Народа" soundtrack that plays automatically while riding PresidentBikeEntity
- * and stops immediately when the player dismounts!
+ * Looping 3D "Слуга Народа" soundtrack attached directly to any ridden PresidentBikeEntity!
+ * Both the rider AND all nearby players in multiplayer hear it following the bike in real time,
+ * and it stops immediately the instant the rider dismounts!
  */
 public class BikeMusicSoundInstance extends MovingSoundInstance {
-    private final ClientPlayerEntity player;
+    private final PresidentBikeEntity bike;
 
-    public BikeMusicSoundInstance(ClientPlayerEntity player) {
+    public BikeMusicSoundInstance(PresidentBikeEntity bike) {
         super(MemeSounds.SLUGA_NARODA_THEME, SoundCategory.RECORDS, SoundInstance.createRandom());
-        this.player = player;
+        this.bike = bike;
         this.repeat = true;
         this.repeatDelay = 0;
-        this.volume = 0.85f;
+        this.volume = 1.0f;
         this.pitch = 1.0f;
-        this.x = player.getX();
-        this.y = player.getY();
-        this.z = player.getZ();
+        this.x = bike.getX();
+        this.y = bike.getY();
+        this.z = bike.getZ();
     }
 
     @Override
     public boolean canPlay() {
-        return !this.player.isRemoved() && this.player.getVehicle() instanceof PresidentBikeEntity;
+        return !this.bike.isRemoved() && this.bike.isAlive() && this.bike.hasPassengers();
     }
 
     @Override
     public void tick() {
-        if (this.player.isRemoved() || !this.player.isAlive() || !(this.player.getVehicle() instanceof PresidentBikeEntity)) {
+        if (this.bike.isRemoved() || !this.bike.isAlive() || !this.bike.hasPassengers()) {
             this.setDone();
             return;
         }
-        this.x = this.player.getX();
-        this.y = this.player.getY();
-        this.z = this.player.getZ();
+        this.x = this.bike.getX();
+        this.y = this.bike.getY();
+        this.z = this.bike.getZ();
     }
 }
