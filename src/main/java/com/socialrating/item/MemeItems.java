@@ -1,10 +1,14 @@
 package com.socialrating.item;
 
+import com.socialrating.CourtSystem;
+import com.socialrating.QuestManager;
 import com.socialrating.SocialRatingManager;
 import com.socialrating.SocialRatingMod;
+import com.socialrating.block.MemeBlocks;
 import com.socialrating.entity.MemeEntities;
 import com.socialrating.entity.PresidentBikeEntity;
 import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
+import net.minecraft.block.Blocks;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
@@ -43,6 +47,10 @@ public final class MemeItems {
     public static final int ANIM_SLIPPER_THROW = 6;
     public static final int ANIM_PILL_GULP = 7;
     public static final int ANIM_COFFEE_SIP = 8;
+    public static final int ANIM_MEGAPHONE = 9;
+    public static final int ANIM_SHAWARMA = 10;
+    public static final int ANIM_ATB_BAG = 11;
+    public static final int ANIM_POWERBANK = 12;
 
     private static final Random RNG = new Random();
 
@@ -151,6 +159,7 @@ public final class MemeItems {
             sw.spawnParticles(ParticleTypes.HAPPY_VILLAGER, user.getX(), user.getY() + 1.4, user.getZ(), 36, 1.6, 1.0, 1.6, 0.12);
         }
         if (user instanceof ServerPlayerEntity sp) {
+            CourtSystem.releaseFromJailEarly(sp);
             String extra = bribed > 0 ? " (" + bribed + " колекторів заспокоєно)" : "";
             sp.sendMessage(Text.literal("§a§l[ХАБАР] §fПитання вирішено по-тихому" + extra + "!"), false);
             SocialRatingManager.addRating(sp, 250, "Щедрий «благодійний внесок»!", ANIM_BRIBE_RAIN);
@@ -248,11 +257,122 @@ public final class MemeItems {
         if (user instanceof ServerPlayerEntity sp) {
             sp.sendMessage(Text.literal("§2§l[КАВА З ПРИВАТУ] §fЗаряд енергії олігарха! Швидкість II + Поспіх II!"), true);
             SocialRatingManager.addRating(sp, 25, "Смачна кава з Привату! +25", ANIM_COFFEE_SIP);
+            QuestManager.completeIfStage(sp, QuestManager.Q_DRINK_COFFEE);
+        }
+    }));
+
+    public static final Item DRAFT_EXEMPTION = register("draft_exemption", new Item(new Item.Settings().maxCount(1)) {
+        @Override
+        public TypedActionResult<ItemStack> use(World world, PlayerEntity user, Hand hand) {
+            if (!world.isClient && user instanceof ServerPlayerEntity sp) {
+                sp.sendMessage(Text.literal("§e§l[БРОНЬ ВІД ПРИЗОВУ] §fПросто тримай цей документ в інвентарі — патруль ТЦК побачить його й відпустить тебе!"), true);
+            }
+            return TypedActionResult.success(user.getStackInHand(hand), world.isClient());
+        }
+    });
+
+    public static final Item STATION_SHAWARMA = register("station_shawarma", new MemeItemBase(ANIM_SHAWARMA, 35, (world, user, stack) -> {
+        if (!user.isCreative()) stack.decrement(1);
+        user.getHungerManager().add(12, 1.0f);
+        user.addStatusEffect(new StatusEffectInstance(StatusEffects.STRENGTH, 360, 1));
+        user.addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED, 360, 1));
+        world.playSound(null, user.getX(), user.getY(), user.getZ(), SoundEvents.ENTITY_GENERIC_EAT, SoundCategory.PLAYERS, 1.0f, 1.0f);
+        if (user instanceof ServerPlayerEntity sp) {
+            if (RNG.nextInt(4) == 0) {
+                sp.addStatusEffect(new StatusEffectInstance(StatusEffects.NAUSEA, 110, 0));
+                sp.sendMessage(Text.literal("§6§l[ШАУРМА З ВОКЗАЛУ] §cОй… соус був вчорашній! §fАле Сила II і Швидкість II все одно працюють!"), false);
+            } else {
+                sp.sendMessage(Text.literal("§6§l[ШАУРМА З ВОКЗАЛУ] §aНеймовірний смак! §fСитість + Сила II + Швидкість II!"), true);
+            }
+            SocialRatingManager.addRating(sp, 20, "Вокзальна шаурма! +20", ANIM_SHAWARMA);
+            QuestManager.completeIfStage(sp, QuestManager.Q_USE_UA_ITEM);
+        }
+    }));
+
+    public static final Item ATB_BAG = register("atb_bag", new MemeItemBase(ANIM_ATB_BAG, 45, (world, user, stack) -> {
+        user.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE, 300, 1));
+        ItemStack[] groceries = {
+                new ItemStack(Items.BREAD, 2),
+                new ItemStack(Items.COOKED_BEEF, 2),
+                new ItemStack(Items.APPLE, 3),
+                new ItemStack(Items.EMERALD, 1),
+                new ItemStack(PRIVAT_COFFEE, 1)
+        };
+        ItemStack drop = groceries[RNG.nextInt(groceries.length)];
+        user.getInventory().offerOrDrop(drop);
+        world.playSound(null, user.getX(), user.getY(), user.getZ(), SoundEvents.ENTITY_ITEM_PICKUP, SoundCategory.PLAYERS, 1.0f, 1.2f);
+        if (user instanceof ServerPlayerEntity sp) {
+            sp.sendMessage(Text.literal("§9§l[ПАКЕТ АТБ] §fБезрозмірний пакет витримає все! Стійкість II + бонус із полиці АТБ!"), true);
+            SocialRatingManager.addRating(sp, 20, "Пакет АТБ — сила! +20", ANIM_ATB_BAG);
+            QuestManager.completeIfStage(sp, QuestManager.Q_USE_UA_ITEM);
+        }
+    }));
+
+    public static final Item POWERBANK = register("powerbank", new MemeItemBase(ANIM_POWERBANK, 60, (world, user, stack) -> {
+        user.addStatusEffect(new StatusEffectInstance(StatusEffects.NIGHT_VISION, 2400, 0));
+        if (!world.isClient && world.getBlockState(user.getBlockPos()).isAir()
+                && world.getBlockState(user.getBlockPos().down()).isSolidBlock(world, user.getBlockPos().down())) {
+            world.setBlockState(user.getBlockPos(), Blocks.TORCH.getDefaultState(), 3);
+        }
+        Box area = user.getBoundingBox().expand(7.0);
+        for (LivingEntity e : world.getEntitiesByClass(LivingEntity.class, area, ent -> ent != user && ent.isAlive())) {
+            Vec3d push = e.getPos().subtract(user.getPos()).normalize().multiply(1.1).add(0, 0.4, 0);
+            e.setVelocity(push);
+            e.velocityModified = true;
+        }
+        world.playSound(null, user.getX(), user.getY(), user.getZ(), SoundEvents.BLOCK_BEACON_ACTIVATE, SoundCategory.PLAYERS, 0.8f, 1.6f);
+        if (world instanceof ServerWorld sw) {
+            sw.spawnParticles(ParticleTypes.ELECTRIC_SPARK, user.getX(), user.getY() + 1.2, user.getZ(), 28, 1.2, 0.8, 1.2, 0.12);
+        }
+        if (user instanceof ServerPlayerEntity sp) {
+            sp.sendMessage(Text.literal("§e§l[🔋 ПАВЕРБАНК] §fСвітло є! Нічний зір на 2 хв + освітлення!"), true);
+            SocialRatingManager.addRating(sp, 25, "Незламний Павербанк! +25", ANIM_POWERBANK);
+            QuestManager.completeIfStage(sp, QuestManager.Q_USE_UA_ITEM);
+        }
+    }));
+
+    public static final Item MEGAPHONE = register("megaphone", new MemeItemBase(ANIM_MEGAPHONE, 50, (world, user, stack) -> {
+        String[] slogans = {
+                "ОБІЦЯЮ ЗНИЗИТИ ЦІНИ НА АЛМАЗИ В 10 РАЗІВ!",
+                "КОЖНОМУ ЖИТЕЛЮ — ПО ВЕЛОСИПЕДУ І КАВІ!",
+                "ЦЕ НЕ Я, ЦЕ ПОПЕРЕДНИКИ ВИННІ!",
+                "ПІДНІМАЄМО СОЦІАЛЬНИЙ РЕЙТИНГ ДО НЕБЕС!"
+        };
+        String slogan = slogans[RNG.nextInt(slogans.length)];
+
+        Box area = user.getBoundingBox().expand(9.5);
+        for (LivingEntity e : world.getEntitiesByClass(LivingEntity.class, area, ent -> ent != user && ent.isAlive())) {
+            Vec3d push = e.getPos().subtract(user.getPos()).normalize().multiply(1.85).add(0, 0.65, 0);
+            e.setVelocity(push);
+            e.velocityModified = true;
+            e.addStatusEffect(new StatusEffectInstance(StatusEffects.GLOWING, 120, 0));
+        }
+
+        world.playSound(null, user.getX(), user.getY(), user.getZ(), SoundEvents.ENTITY_WARDEN_SONIC_BOOM, SoundCategory.PLAYERS, 0.9f, 1.35f);
+        if (world instanceof ServerWorld sw) {
+            Vec3d front = user.getEyePos().add(user.getRotationVector().multiply(2.0));
+            sw.spawnParticles(ParticleTypes.SONIC_BOOM, front.x, front.y, front.z, 2, 0.5, 0.3, 0.5, 0.0);
+            for (ServerPlayerEntity p : sw.getServer().getPlayerManager().getPlayerList()) {
+                p.sendMessage(Text.literal("§6§l[📢 МЕГАФОН " + user.getName().getString() + "] §e«" + slogan + "»"), false);
+            }
+        }
+        if (user instanceof ServerPlayerEntity sp) {
+            int bonus = SocialRatingManager.isBribeDay() ? 70 : 35;
+            SocialRatingManager.addRating(sp, bonus, "Потужна агітація! +" + bonus, ANIM_MEGAPHONE);
         }
     }));
 
     public static final Item KOLOMOYSKY_SPAWN_EGG = register("kolomoysky_spawn_egg",
             new SpawnEggItem(MemeEntities.KOLOMOYSKY, 0x1E293B, 0x10B981, new Item.Settings()));
+
+    public static final Item POLICE_SPAWN_EGG = register("police_spawn_egg",
+            new SpawnEggItem(MemeEntities.POLICE, 0x1E3A8A, 0x38BDF8, new Item.Settings()));
+
+    public static final Item DOCTOR_SPAWN_EGG = register("doctor_spawn_egg",
+            new SpawnEggItem(MemeEntities.DOCTOR, 0xF8FAFC, 0xEF4444, new Item.Settings()));
+
+    public static final Item TCK_SPAWN_EGG = register("tck_spawn_egg",
+            new SpawnEggItem(MemeEntities.TCK_OFFICER, 0x3F6212, 0xA3E635, new Item.Settings()));
 
     public static final Item PRESIDENT_BIKE = register("president_bike", new Item(new Item.Settings().maxCount(1)) {
         @Override
@@ -289,8 +409,19 @@ public final class MemeItems {
                         entries.add(GRANNY_SLIPPER);
                         entries.add(SANITY_PILL);
                         entries.add(PRIVAT_COFFEE);
+                        entries.add(MEGAPHONE);
+                        entries.add(DRAFT_EXEMPTION);
+                        entries.add(STATION_SHAWARMA);
+                        entries.add(ATB_BAG);
+                        entries.add(POWERBANK);
                         entries.add(PRESIDENT_BIKE);
                         entries.add(KOLOMOYSKY_SPAWN_EGG);
+                        entries.add(POLICE_SPAWN_EGG);
+                        entries.add(DOCTOR_SPAWN_EGG);
+                        entries.add(TCK_SPAWN_EGG);
+                        entries.add(MemeBlocks.PRIVAT_ATM);
+                        entries.add(MemeBlocks.SLOT_MACHINE);
+                        entries.add(MemeBlocks.RADAR_CAMERA);
                     })
                     .build()
     );

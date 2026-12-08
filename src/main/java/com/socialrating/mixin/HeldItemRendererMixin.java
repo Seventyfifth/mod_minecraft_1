@@ -94,6 +94,11 @@ public class HeldItemRendererMixin {
                 // Classy warm coffee cup float
                 matrices.translate(0.0f, 0.03f + (float) Math.sin(time * 3.0f) * 0.012f, -0.04f);
             }
+            case MemeItems.ANIM_MEGAPHONE -> {
+                // Ready-to-yell megaphone angled slightly up
+                matrices.translate(0.0f, 0.04f, -0.06f);
+                matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(-12.0f));
+            }
             default -> {}
         }
 
@@ -167,6 +172,33 @@ public class HeldItemRendererMixin {
                     matrices.translate(-side * 0.32f * sip, 0.24f * sip, -0.24f * sip);
                     matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(side * 38.0f * sip));
                     matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(22.0f * sip));
+                }
+                case MemeItems.ANIM_MEGAPHONE -> {
+                    // Pull megaphone to mouth + intense sonic boom bass vibration!
+                    float hold = (float) Math.sin(p * Math.PI);
+                    float bass = (float) Math.sin(p * 110.0f) * 0.035f * hold;
+                    matrices.translate(-side * 0.28f * hold + bass, 0.16f * hold + bass, -0.22f * hold);
+                    matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(bass * 240.0f));
+                }
+                case MemeItems.ANIM_SHAWARMA -> {
+                    // Hearty bite toward mouth with happy munch bounce!
+                    float bite = (float) Math.sin(p * Math.PI);
+                    float chew = (float) Math.sin(p * Math.PI * 6.0f) * 0.04f;
+                    matrices.translate(-side * 0.30f * bite, 0.18f * bite + chew, -0.24f * bite);
+                    matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(side * 32.0f * bite));
+                }
+                case MemeItems.ANIM_ATB_BAG -> {
+                    // Proud ATB bag swing & flex!
+                    float swing = (float) Math.sin(p * Math.PI * 3.0f);
+                    matrices.translate(side * 0.18f * swing, 0.12f * Math.abs(swing), -0.18f * Math.abs(swing));
+                    matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(side * 40.0f * swing));
+                }
+                case MemeItems.ANIM_POWERBANK -> {
+                    // Raise powerbank up high with electric spark pulse!
+                    float lift = (float) Math.sin(p * Math.PI);
+                    float zap = (float) Math.sin(p * 95.0f) * 0.02f * lift;
+                    matrices.translate(-side * 0.18f * lift + zap, 0.26f * lift, -0.15f * lift);
+                    matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(side * 180.0f * p));
                 }
                 default -> {}
             }

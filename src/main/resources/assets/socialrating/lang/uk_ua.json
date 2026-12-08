@@ -2,6 +2,12 @@
   "itemGroup.socialrating.meme_tab": "Соціальний Рейтинг 3000",
   "entity.socialrating.kolomoysky": "Ігор Коломойський",
   "entity.socialrating.president_bike": "Велосипед «Слуга Народа»",
+  "entity.socialrating.police": "Національна Поліція",
+  "entity.socialrating.doctor": "Лікар ВЛК",
+  "entity.socialrating.tck_officer": "Патруль ТЦК",
+  "block.socialrating.privat_atm": "Банкомат ПриватБанку",
+  "block.socialrating.slot_machine": "Казино «Три Сімки»",
+  "block.socialrating.radar_camera": "Камера Штрафів",
   "item.socialrating.slap_glove": "Лапа Ляпаса",
   "item.socialrating.meme_phone": "Мемний Смартфон",
   "item.socialrating.turbo_vape": "Турбо-Вейп 9000",
@@ -10,6 +16,14 @@
   "item.socialrating.granny_slipper": "Тапок Бабусі",
   "item.socialrating.sanity_pill": "Таблетка від Деменції",
   "item.socialrating.privat_coffee": "Кава з Привату",
+  "item.socialrating.megaphone": "Мегафон Депутата",
+  "item.socialrating.draft_exemption": "Бронь від призову (ВЛК)",
+  "item.socialrating.station_shawarma": "Шаурма з Вокзалу",
+  "item.socialrating.atb_bag": "Пакет АТБ (Безрозмірний)",
+  "item.socialrating.powerbank": "Павербанк (Генератор Світла)",
   "item.socialrating.president_bike": "Велосипед «Слуга Народа»",
-  "item.socialrating.kolomoysky_spawn_egg": "Яйце призову Коломойського"
+  "item.socialrating.kolomoysky_spawn_egg": "Яйце призову Коломойського",
+  "item.socialrating.police_spawn_egg": "Яйце призову Поліцейського",
+  "item.socialrating.doctor_spawn_egg": "Яйце призову Лікаря ВЛК",
+  "item.socialrating.tck_spawn_egg": "Яйце призову Патруля ТЦК"
 }

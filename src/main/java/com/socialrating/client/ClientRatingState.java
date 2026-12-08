@@ -4,6 +4,8 @@ public final class ClientRatingState {
     private static int rating = 1000;
     private static int lastDelta = 0;
     private static String lastReason = "";
+    private static String activeLaw = "СВОБОДА (Без штрафів)";
+    private static String activeQuest = "1/5: Випий Каву з Привату";
     private static long popupStartMs = 0L;
 
     // Active First-Person Meme Animation State
@@ -13,8 +15,14 @@ public final class ClientRatingState {
 
     private ClientRatingState() {}
 
-    public static void update(int newRating, int delta, String reason, int animId) {
+    public static void update(int newRating, int delta, String reason, int animId, String law, String quest) {
         rating = newRating;
+        if (law != null && !law.isEmpty()) {
+            activeLaw = law;
+        }
+        if (quest != null && !quest.isEmpty()) {
+            activeQuest = quest;
+        }
         if (delta != 0 || (reason != null && !reason.isEmpty())) {
             lastDelta = delta;
             lastReason = reason == null ? "" : reason;
@@ -23,6 +31,14 @@ public final class ClientRatingState {
         if (animId > 0) {
             triggerAnimation(animId);
         }
+    }
+
+    public static String getActiveLaw() {
+        return activeLaw;
+    }
+
+    public static String getActiveQuest() {
+        return activeQuest;
     }
 
     public static void triggerAnimation(int animId) {
@@ -37,6 +53,10 @@ public final class ClientRatingState {
             case 6 -> 750L;  // 720-deg Granny Slipper helicopter throw
             case 7 -> 850L;  // Sanity Pill toss & gulp
             case 8 -> 1050L; // Privat Coffee classy sip
+            case 9 -> 950L;  // Megaphone sonic shockwave blast
+            case 10 -> 850L; // Shawarma bite
+            case 11 -> 800L; // ATB Bag flex swing
+            case 12 -> 850L; // Powerbank electric surge
             default -> 600L;
         };
     }

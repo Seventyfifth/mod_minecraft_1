@@ -2,6 +2,12 @@
   "itemGroup.socialrating.meme_tab": "Social Rating 3000",
   "entity.socialrating.kolomoysky": "Igor Kolomoysky",
   "entity.socialrating.president_bike": "Servant of the People Bicycle",
+  "entity.socialrating.police": "National Police",
+  "entity.socialrating.doctor": "VLK Doctor",
+  "entity.socialrating.tck_officer": "TCK Patrol",
+  "block.socialrating.privat_atm": "PrivatBank ATM",
+  "block.socialrating.slot_machine": "777 Slot Machine",
+  "block.socialrating.radar_camera": "Speed-Trap Camera",
   "item.socialrating.slap_glove": "Slap Glove",
   "item.socialrating.meme_phone": "Meme Smartphone",
   "item.socialrating.turbo_vape": "Turbo Vape 9000",
@@ -10,6 +16,14 @@
   "item.socialrating.granny_slipper": "Granny's Boomerang Slipper",
   "item.socialrating.sanity_pill": "Anti-Dementia Pill",
   "item.socialrating.privat_coffee": "Privat Coffee",
+  "item.socialrating.megaphone": "Politician's Megaphone",
+  "item.socialrating.draft_exemption": "Draft Exemption (VLK)",
+  "item.socialrating.station_shawarma": "Station Shawarma",
+  "item.socialrating.atb_bag": "Infinite ATB Bag",
+  "item.socialrating.powerbank": "Powerbank Light Generator",
   "item.socialrating.president_bike": "Servant of the People Bicycle",
-  "item.socialrating.kolomoysky_spawn_egg": "Kolomoysky Spawn Egg"
+  "item.socialrating.kolomoysky_spawn_egg": "Kolomoysky Spawn Egg",
+  "item.socialrating.police_spawn_egg": "Police Spawn Egg",
+  "item.socialrating.doctor_spawn_egg": "VLK Doctor Spawn Egg",
+  "item.socialrating.tck_spawn_egg": "TCK Patrol Spawn Egg"
 }

@@ -5,9 +5,12 @@ import com.socialrating.client.ClientRatingState;
 import com.socialrating.client.KolomoyskyRenderer;
 import com.socialrating.client.PresidentBikeModel;
 import com.socialrating.client.PresidentBikeRenderer;
+import com.socialrating.client.SimpleBipedRenderer;
+import com.socialrating.client.SlotMachineScreen;
 import com.socialrating.entity.MemeEntities;
 import com.socialrating.entity.PresidentBikeEntity;
 import com.socialrating.network.RatingSyncPayload;
+import com.socialrating.network.SlotPayloads;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -32,11 +35,28 @@ public class SocialRatingClient implements ClientModInitializer {
     public void onInitializeClient() {
         ClientPlayNetworking.registerGlobalReceiver(RatingSyncPayload.PACKET_ID, (payload, context) -> {
             context.client().execute(() -> {
-                ClientRatingState.update(payload.rating(), payload.delta(), payload.reason(), payload.animId());
+                ClientRatingState.update(payload.rating(), payload.delta(), payload.reason(), payload.animId(), payload.activeLaw(), payload.activeQuest());
+            });
+        });
+
+        ClientPlayNetworking.registerGlobalReceiver(SlotPayloads.OpenSlotScreenPayload.PACKET_ID, (payload, context) -> {
+            context.client().execute(() -> {
+                context.client().setScreen(new SlotMachineScreen(payload.pos()));
+            });
+        });
+
+        ClientPlayNetworking.registerGlobalReceiver(SlotPayloads.SlotSpinResultPayload.PACKET_ID, (payload, context) -> {
+            context.client().execute(() -> {
+                if (context.client().currentScreen instanceof SlotMachineScreen screen) {
+                    screen.onServerResult(payload.reel1(), payload.reel2(), payload.reel3(), payload.tier(), payload.message());
+                }
             });
         });
 
         EntityRendererRegistry.register(MemeEntities.KOLOMOYSKY, KolomoyskyRenderer::new);
+        EntityRendererRegistry.register(MemeEntities.POLICE, ctx -> new SimpleBipedRenderer<>(ctx, "police.png"));
+        EntityRendererRegistry.register(MemeEntities.DOCTOR, ctx -> new SimpleBipedRenderer<>(ctx, "doctor.png"));
+        EntityRendererRegistry.register(MemeEntities.TCK_OFFICER, ctx -> new SimpleBipedRenderer<>(ctx, "tck_officer.png"));
         EntityModelLayerRegistry.registerModelLayer(PresidentBikeRenderer.MODEL_LAYER, PresidentBikeModel::getTexturedModelData);
         EntityRendererRegistry.register(MemeEntities.PRESIDENT_BIKE, PresidentBikeRenderer::new);
         HudRenderCallback.EVENT.register(this::renderSocialRatingHud);
@@ -88,18 +108,22 @@ public class SocialRatingClient implements ClientModInitializer {
         String rank = SocialRatingManager.rankName(rating);
         int rankCol = SocialRatingManager.rankColor(rating);
 
-        // 1. Sleek Top-Left Social Rating Card
+        // 1. Sleek Top-Left Social Rating + Active Law + Active Quest Card
         String line1 = "СОЦІАЛЬНИЙ РЕЙТИНГ: " + rating;
         String line2 = "РАНҐ: " + rank;
-        int boxW = Math.max(tr.getWidth(line1), tr.getWidth(line2)) + 20;
+        String line3 = "ЗАКОН: " + ClientRatingState.getActiveLaw();
+        String line4 = "КВЕСТ: " + ClientRatingState.getActiveQuest();
+        int boxW = Math.max(Math.max(tr.getWidth(line1), tr.getWidth(line2)), Math.max(tr.getWidth(line3), tr.getWidth(line4))) + 20;
         int boxX = 10;
         int boxY = 10;
-        int boxH = 34;
+        int boxH = 58;
 
         ctx.fill(boxX, boxY, boxX + boxW, boxY + boxH, 0xBB090D16);
         ctx.fill(boxX, boxY, boxX + 3, boxY + boxH, rankCol);
-        ctx.drawTextWithShadow(tr, line1, boxX + 10, boxY + 6, 0xFFF8FAFC);
-        ctx.drawTextWithShadow(tr, line2, boxX + 10, boxY + 19, rankCol);
+        ctx.drawTextWithShadow(tr, line1, boxX + 10, boxY + 5, 0xFFF8FAFC);
+        ctx.drawTextWithShadow(tr, line2, boxX + 10, boxY + 18, rankCol);
+        ctx.drawTextWithShadow(tr, line3, boxX + 10, boxY + 31, 0xFFFACC15);
+        ctx.drawTextWithShadow(tr, line4, boxX + 10, boxY + 44, 0xFF38BDF8);
 
         // 2. Dramatic Meme Popup Banner (+/- RATING) at Top-Center!
         float pop = ClientRatingState.getPopupProgress();

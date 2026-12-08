@@ -1,5 +1,6 @@
 package com.socialrating.entity;
 
+import com.socialrating.QuestManager;
 import com.socialrating.SocialRatingManager;
 import com.socialrating.item.MemeItems;
 import net.minecraft.entity.Entity;
@@ -94,6 +95,7 @@ public class PresidentBikeEntity extends PathAwareEntity {
                     SoundEvents.BLOCK_BELL_USE, SoundCategory.PLAYERS, 0.6f, 1.85f);
             if (player instanceof ServerPlayerEntity sp) {
                 sp.sendMessage(Text.literal("§e§l[СЛУГА НАРОДУ] §fТи сів на президентський велосипед! (Натисни F5, щоб побачити скін!)"), true);
+                QuestManager.completeIfStage(sp, QuestManager.Q_RIDE_BIKE);
             }
             return ActionResult.SUCCESS;
         }
@@ -132,7 +134,8 @@ public class PresidentBikeEntity extends PathAwareEntity {
                 }
                 if (rideRewardTicks >= 160 && rider instanceof ServerPlayerEntity sp) {
                     rideRewardTicks = 0;
-                    SocialRatingManager.addRating(sp, 10, "Народний вибір — без кортежу! +10");
+                    int reward = SocialRatingManager.isBikeDay() ? 30 : 10;
+                    SocialRatingManager.addRating(sp, reward, "Народний вибір — без кортежу! +" + reward);
                 }
             }
             return;

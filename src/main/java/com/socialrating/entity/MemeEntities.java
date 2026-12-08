@@ -25,10 +25,37 @@ public final class MemeEntities {
                     .build()
     );
 
+    public static final EntityType<PoliceEntity> POLICE = Registry.register(
+            Registries.ENTITY_TYPE,
+            Identifier.of(SocialRatingMod.MOD_ID, "police"),
+            EntityType.Builder.create(PoliceEntity::new, SpawnGroup.CREATURE)
+                    .dimensions(0.6f, 1.95f)
+                    .build()
+    );
+
+    public static final EntityType<DoctorEntity> DOCTOR = Registry.register(
+            Registries.ENTITY_TYPE,
+            Identifier.of(SocialRatingMod.MOD_ID, "doctor"),
+            EntityType.Builder.create(DoctorEntity::new, SpawnGroup.CREATURE)
+                    .dimensions(0.6f, 1.95f)
+                    .build()
+    );
+
+    public static final EntityType<TckOfficerEntity> TCK_OFFICER = Registry.register(
+            Registries.ENTITY_TYPE,
+            Identifier.of(SocialRatingMod.MOD_ID, "tck_officer"),
+            EntityType.Builder.create(TckOfficerEntity::new, SpawnGroup.CREATURE)
+                    .dimensions(0.6f, 1.95f)
+                    .build()
+    );
+
     private MemeEntities() {}
 
     public static void init() {
         FabricDefaultAttributeRegistry.register(KOLOMOYSKY, KolomoyskyEntity.createKolomoyskyAttributes());
         FabricDefaultAttributeRegistry.register(PRESIDENT_BIKE, PresidentBikeEntity.createBikeAttributes());
+        FabricDefaultAttributeRegistry.register(POLICE, PoliceEntity.createPoliceAttributes());
+        FabricDefaultAttributeRegistry.register(DOCTOR, DoctorEntity.createDoctorAttributes());
+        FabricDefaultAttributeRegistry.register(TCK_OFFICER, TckOfficerEntity.createTckAttributes());
     }
 }

@@ -1,5 +1,6 @@
 package com.socialrating.entity;
 
+import com.socialrating.CourtSystem;
 import com.socialrating.SocialRatingManager;
 import com.socialrating.item.MemeItems;
 import com.socialrating.sound.MemeSounds;
@@ -172,11 +173,10 @@ public class KolomoyskyEntity extends PathAwareEntity {
     public boolean damage(DamageSource source, float amount) {
         boolean damaged = super.damage(source, amount);
         if (damaged && !this.getWorld().isClient && source.getAttacker() instanceof ServerPlayerEntity sp) {
-            sp.sendMessage(Text.literal("§c§l[Коломойский] §fТы шо, попутал?! Сейчас карточку заблокирую! Охрана!!"), false);
+            sp.sendMessage(Text.literal("§c§l[Коломойский] §fА шо я здесь делаю, я тебе потом в прокуратуре расскажу! Полиция, заберите его в суд!!"), false);
             this.getWorld().playSound(null, this.getX(), this.getY(), this.getZ(),
-                    MemeSounds.KOLOMOYSKY_ANGRY, SoundCategory.HOSTILE, 1.2f, 1.0f);
-            SocialRatingManager.addRating(sp, -150, "Нападение на Коломойского! -150");
-            SocialRatingManager.spawnCollector(sp, "§2§lОхранник Привата");
+                    MemeSounds.KOLOMOYSKY_ANGRY, SoundCategory.HOSTILE, 1.25f, 1.0f);
+            CourtSystem.startPoliceArrest(sp);
         }
         return damaged;
     }
