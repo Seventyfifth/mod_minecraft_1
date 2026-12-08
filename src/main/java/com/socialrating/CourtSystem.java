@@ -143,13 +143,15 @@ public final class CourtSystem {
                     String extra = confiscated > 0 ? (" Конфісковано " + confiscated + " смарагдів.") : "";
                     player.sendMessage(Text.literal("§c§l[ВИРОК СУДУ #1 — ШТРАФ] §fВизнати винним! Штраф -200 Рейтингу та громадські роботи!" + extra), false);
                     SocialRatingManager.addRating(player, -200, "Вирок суду: Штраф -200!");
+                    QuestManager.completeIfStage(player, QuestManager.Q_SURVIVE_COURT);
                     it.remove();
                 } else if (roll < 75) {
                     // VERDICT 2 (35%): SIZO Jail Cell inside courtroom for 18 seconds!
                     BlockPos c = trial.courtOrigin;
-                    player.teleport(sw, c.getX() + 1.5, c.getY() + 1.1, c.getZ() + 6.5, 180f, 0f);
+                    player.teleport(sw, c.getX() + 1.5, c.getY() + 1.1, c.getZ() + 7.5, 180f, 0f);
                     player.sendMessage(Text.literal("§4§l[ВИРОК СУДУ #2 — СІЗО] §fЗапобіжний захід: тримання під вартою 18 секунд! §7(Або вийди, використавши Пачку Хабарів!)"), false);
                     SocialRatingManager.addRating(player, -120, "Вирок суду: СІЗО! -120");
+                    QuestManager.completeIfStage(player, QuestManager.Q_SURVIVE_COURT);
                     trial.stage = 2;
                     trial.ticksLeft = 360; // 18 seconds
                 } else {
@@ -158,6 +160,7 @@ public final class CourtSystem {
                     sw.spawnParticles(ParticleTypes.HAPPY_VILLAGER, player.getX(), player.getY() + 1.5, player.getZ(), 24, 0.7, 0.7, 0.7, 0.1);
                     player.sendMessage(Text.literal("§a§l[ВИРОК СУДУ #3 — ВИПРАВДАНИЙ!] §fСправу закрито за недостатністю доказів! Адвокат топ! +100 Рейтингу та 2 смарагди компенсації!"), false);
                     SocialRatingManager.addRating(player, 100, "Суд виправдав тебе! +100");
+                    QuestManager.completeIfStage(player, QuestManager.Q_SURVIVE_COURT);
                     it.remove();
                 }
             } else if (trial.stage == 2) {

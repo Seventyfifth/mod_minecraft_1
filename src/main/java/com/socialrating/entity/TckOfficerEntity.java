@@ -1,6 +1,7 @@
 package com.socialrating.entity;
 
 import com.socialrating.CourtSystem;
+import com.socialrating.QuestManager;
 import com.socialrating.SocialRatingManager;
 import com.socialrating.item.MemeItems;
 import net.minecraft.entity.EntityType;
@@ -86,6 +87,19 @@ public class TckOfficerEntity extends PathAwareEntity {
     protected ActionResult interactMob(PlayerEntity player, Hand hand) {
         if (hand != Hand.MAIN_HAND) return ActionResult.PASS;
         if (!this.getWorld().isClient && player instanceof ServerPlayerEntity sp) {
+            ItemStack held = player.getStackInHand(hand);
+            if (held.isOf(MemeItems.STATION_SHAWARMA)) {
+                // Secret Easter Egg: Bribe TCK with hot Shawarma!
+                if (!player.isCreative()) held.decrement(1);
+                CHECK_COOLDOWNS.put(sp.getUuid(), System.currentTimeMillis() + 180_000L);
+                this.getWorld().playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.ENTITY_GENERIC_EAT, SoundCategory.NEUTRAL, 1.1f, 1.0f);
+                if (this.getWorld() instanceof ServerWorld sw) {
+                    sw.spawnParticles(ParticleTypes.HEART, this.getX(), this.getY() + 1.8, this.getZ(), 10, 0.4, 0.3, 0.4, 0.05);
+                }
+                sp.sendMessage(Text.literal("§2§l[ТЦК] §aО, гаряча шаурма від Ашота?! §fНям-ням… Гаразд, вважай, що я тебе 3 хвилини не бачив!"), false);
+                SocialRatingManager.addRating(sp, 30, "Дипломатія Шаурмою! +30");
+                return ActionResult.SUCCESS;
+            }
             CHECK_COOLDOWNS.remove(sp.getUuid()); // Manual right-click forces immediate check!
             performDocumentCheck(sp);
         }
@@ -108,6 +122,7 @@ public class TckOfficerEntity extends PathAwareEntity {
                 sw.spawnParticles(ParticleTypes.ANGRY_VILLAGER, this.getX(), this.getY() + 1.8, this.getZ(), 10, 0.4, 0.3, 0.4, 0.05);
             }
             SocialRatingManager.addRating(sp, 25, "Бронь спрацювала! ТЦК відпустили +25");
+            QuestManager.completeIfStage(sp, QuestManager.Q_PASS_TCK);
         } else {
             // NO Draft Exemption -> PACKED INTO BUSIK!
             ServerWorld sw = sp.getServerWorld();

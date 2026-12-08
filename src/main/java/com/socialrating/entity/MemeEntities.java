@@ -49,6 +49,22 @@ public final class MemeEntities {
                     .build()
     );
 
+    public static final EntityType<BouncerEntity> BOUNCER = Registry.register(
+            Registries.ENTITY_TYPE,
+            Identifier.of(SocialRatingMod.MOD_ID, "bouncer"),
+            EntityType.Builder.create(BouncerEntity::new, SpawnGroup.CREATURE)
+                    .dimensions(0.6f, 1.95f)
+                    .build()
+    );
+
+    public static final EntityType<MemeBossEntity> MEME_BOSS = Registry.register(
+            Registries.ENTITY_TYPE,
+            Identifier.of(SocialRatingMod.MOD_ID, "meme_boss"),
+            EntityType.Builder.create(MemeBossEntity::new, SpawnGroup.MONSTER)
+                    .dimensions(0.75f, 2.35f)
+                    .build()
+    );
+
     private MemeEntities() {}
 
     public static void init() {
@@ -57,5 +73,7 @@ public final class MemeEntities {
         FabricDefaultAttributeRegistry.register(POLICE, PoliceEntity.createPoliceAttributes());
         FabricDefaultAttributeRegistry.register(DOCTOR, DoctorEntity.createDoctorAttributes());
         FabricDefaultAttributeRegistry.register(TCK_OFFICER, TckOfficerEntity.createTckAttributes());
+        FabricDefaultAttributeRegistry.register(BOUNCER, BouncerEntity.createBouncerAttributes());
+        FabricDefaultAttributeRegistry.register(MEME_BOSS, MemeBossEntity.createBossAttributes());
     }
 }

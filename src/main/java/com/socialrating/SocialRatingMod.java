@@ -3,18 +3,22 @@ package com.socialrating;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.socialrating.block.MemeBlocks;
 import com.socialrating.block.SlotMachineBlock;
+import com.socialrating.entity.BouncerEntity;
 import com.socialrating.entity.DoctorEntity;
 import com.socialrating.entity.KolomoyskyEntity;
+import com.socialrating.entity.MemeBossEntity;
 import com.socialrating.entity.MemeEntities;
 import com.socialrating.entity.PresidentBikeEntity;
 import com.socialrating.entity.TckOfficerEntity;
 import com.socialrating.item.MemeItems;
 import com.socialrating.network.RatingSyncPayload;
+import com.socialrating.network.RpPayloads;
 import com.socialrating.network.SlotPayloads;
 import com.socialrating.sound.MemeSounds;
 import com.socialrating.world.MemeStructures;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
@@ -23,6 +27,7 @@ import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.block.Blocks;
+import net.minecraft.command.argument.EntityArgumentType;
 import net.minecraft.entity.passive.VillagerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.server.command.CommandManager;
@@ -40,8 +45,17 @@ public class SocialRatingMod implements ModInitializer {
         PayloadTypeRegistry.playS2C().register(SlotPayloads.SlotSpinResultPayload.PACKET_ID, SlotPayloads.SlotSpinResultPayload.CODEC);
         PayloadTypeRegistry.playC2S().register(SlotPayloads.SpinSlotRequestPayload.PACKET_ID, SlotPayloads.SpinSlotRequestPayload.CODEC);
 
+        // v6.0.0 Global RP & Smartphone Payloads!
+        PayloadTypeRegistry.playS2C().register(RpPayloads.RpStateSyncPayload.PACKET_ID, RpPayloads.RpStateSyncPayload.CODEC);
+        PayloadTypeRegistry.playS2C().register(RpPayloads.OpenPhoneScreenPayload.PACKET_ID, RpPayloads.OpenPhoneScreenPayload.CODEC);
+        PayloadTypeRegistry.playC2S().register(RpPayloads.RpActionPayload.PACKET_ID, RpPayloads.RpActionPayload.CODEC);
+
         ServerPlayNetworking.registerGlobalReceiver(SlotPayloads.SpinSlotRequestPayload.PACKET_ID, (payload, context) -> {
             context.server().execute(() -> SlotMachineBlock.handleServerSpin(context.player(), payload.pos()));
+        });
+
+        ServerPlayNetworking.registerGlobalReceiver(RpPayloads.RpActionPayload.PACKET_ID, (payload, context) -> {
+            context.server().execute(() -> RpSystem.handlePhoneAction(context.player(), payload.actionType(), payload.param()));
         });
 
         MemeSounds.init();
@@ -55,14 +69,28 @@ public class SocialRatingMod implements ModInitializer {
 
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
             ServerPlayerEntity p = handler.player;
+            SocialRatingManager.ensureCityBuiltOnFirstJoin(p);
             SocialRatingManager.syncOnJoin(p);
-            p.sendMessage(Text.literal("§a§l[СОЦІАЛЬНИЙ РЕЙТИНГ 3000] §fНапиши §e/rating kit§f, щоб отримати всі 7 мемних предметів!"), false);
+            p.sendMessage(Text.literal("§6§l[🇺🇦 МІСТО НЕЗЛАМНОСТІ — GLOBAL RP v6.0] §fВідкрий §bСмартфон «Дія»§f (ПКМ), щоб обрати роботу, заробляти §6₴§f, виконувати доставки та знайти §c4 Багатофазних Босів§f!"), false);
+            p.sendMessage(Text.literal(QuestManager.getStoryBriefing(p)), false);
         });
 
-        // Hitting a villager = HUGE Social Rating penalty!
+        // Legacy fallback boss kill handler
+        ServerLivingEntityEvents.AFTER_DEATH.register((entity, damageSource) -> {
+            if (!(entity instanceof MemeBossEntity) && entity.getCustomName() != null && entity.getCustomName().getString().contains("ГЛАВА ПОДАТКОВОЇ")) {
+                if (damageSource.getAttacker() instanceof ServerPlayerEntity sp) {
+                    QuestManager.completeIfStage(sp, QuestManager.Q_DEFEAT_BOSS);
+                }
+            }
+        });
+
+        // Hitting a villager or peaceful city NPC = Rating penalty + Wanted Star!
         AttackEntityCallback.EVENT.register((player, world, hand, entity, hitResult) -> {
-            if (!world.isClient && player instanceof ServerPlayerEntity sp && entity instanceof VillagerEntity) {
-                SocialRatingManager.addRating(sp, -100, "Побиття шанованого жителя! -100!");
+            if (!world.isClient && player instanceof ServerPlayerEntity sp) {
+                if (entity instanceof VillagerEntity || entity instanceof BouncerEntity) {
+                    SocialRatingManager.addRating(sp, -100, "Напад на громадянина! -100!");
+                    RpSystem.addWanted(sp, 1, "Напад на мешканця міста!");
+                }
             }
             return ActionResult.PASS;
         });
@@ -79,8 +107,66 @@ public class SocialRatingMod implements ModInitializer {
             }
         });
 
-        // /rating command (check, kit, set, add)
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> {
+            // ================= /rp COMMAND (Global RP & Multiplayer!) =================
+            dispatcher.register(CommandManager.literal("rp")
+                    .executes(ctx -> {
+                        ServerPlayerEntity sp = ctx.getSource().getPlayerOrThrow();
+                        int prof = RpSystem.getProfession(sp);
+                        sp.sendMessage(Text.literal("§b§l[📱 RP ПРОФІЛЬ] §6" + RpSystem.getUah(sp) + " ₴ §7(Банк: " + RpSystem.getBankUah(sp) + " ₴) §f| Професія: §e" + RpSystem.PROF_NAMES[prof]
+                                + " §f| Розшук: §c" + RpSystem.getWanted(sp) + "★ §f| Енергія: §a" + RpSystem.getEnergy(sp) + "% §f| Боси: §6" + RpSystem.countDefeatedBosses(sp) + "/4"), false);
+                        return 1;
+                    })
+                    .then(CommandManager.literal("phone").executes(ctx -> {
+                        RpSystem.openPhoneGui(ctx.getSource().getPlayerOrThrow());
+                        return 1;
+                    }))
+                    .then(CommandManager.literal("pay")
+                            .then(CommandManager.argument("target", EntityArgumentType.player())
+                                    .then(CommandManager.argument("amount", IntegerArgumentType.integer(1, 1000000))
+                                            .executes(ctx -> {
+                                                ServerPlayerEntity sender = ctx.getSource().getPlayerOrThrow();
+                                                ServerPlayerEntity target = EntityArgumentType.getPlayer(ctx, "target");
+                                                int amt = IntegerArgumentType.getInteger(ctx, "amount");
+                                                if (sender == target) {
+                                                    sender.sendMessage(Text.literal("§cНе можна переказати самому собі!"), false);
+                                                    return 0;
+                                                }
+                                                if (RpSystem.spendUah(sender, amt)) {
+                                                    RpSystem.addUah(target, amt, "Переказ від " + sender.getName().getString());
+                                                    sender.sendMessage(Text.literal("§a§l[💳 МОНО-ПЕРЕКАЗ] §fПереказано §6" + amt + " ₴ §fгравцю §e" + target.getName().getString() + "§f!"), false);
+                                                    target.sendMessage(Text.literal("§a§l[💳 МОНО-ПЕРЕКАЗ] §fГравець §e" + sender.getName().getString() + " §fскинув тобі §6+" + amt + " ₴§f!"), false);
+                                                } else {
+                                                    sender.sendMessage(Text.literal("§cНедостатньо ₴ у гаманці!"), false);
+                                                }
+                                                return 1;
+                                            }))))
+                    .then(CommandManager.literal("prank")
+                            .then(CommandManager.argument("target", EntityArgumentType.player())
+                                    .executes(ctx -> {
+                                        ServerPlayerEntity sender = ctx.getSource().getPlayerOrThrow();
+                                        ServerPlayerEntity target = EntityArgumentType.getPlayer(ctx, "target");
+                                        SecretChaosManager.triggerFriendPrank(sender, target);
+                                        return 1;
+                                    })))
+                    .then(CommandManager.literal("boss")
+                            .then(CommandManager.argument("num", IntegerArgumentType.integer(1, 4))
+                                    .executes(ctx -> {
+                                        ServerPlayerEntity sp = ctx.getSource().getPlayerOrThrow();
+                                        int num = IntegerArgumentType.getInteger(ctx, "num") - 1;
+                                        MemeBossEntity boss = MemeEntities.MEME_BOSS.create(sp.getServerWorld());
+                                        if (boss != null) {
+                                            var look = sp.getRotationVector();
+                                            boss.configureBoss(num);
+                                            boss.refreshPositionAndAngles(sp.getX() + look.x * 5.0, sp.getY() + 0.5, sp.getZ() + look.z * 5.0, sp.getYaw() + 180f, 0f);
+                                            boss.setTarget(sp);
+                                            sp.getServerWorld().spawnEntity(boss);
+                                        }
+                                        return 1;
+                                    })))
+            );
+
+            // ================= /rating COMMAND =================
             dispatcher.register(CommandManager.literal("rating")
                     .executes(ctx -> {
                         ServerPlayerEntity sp = ctx.getSource().getPlayerOrThrow();
@@ -90,26 +176,52 @@ public class SocialRatingMod implements ModInitializer {
                     })
                     .then(CommandManager.literal("kit").executes(ctx -> {
                         ServerPlayerEntity sp = ctx.getSource().getPlayerOrThrow();
-                        sp.getInventory().offerOrDrop(new ItemStack(MemeItems.SLAP_GLOVE));
                         sp.getInventory().offerOrDrop(new ItemStack(MemeItems.MEME_PHONE));
-                        sp.getInventory().offerOrDrop(new ItemStack(MemeItems.TURBO_VAPE));
-                        sp.getInventory().offerOrDrop(new ItemStack(MemeItems.BRIBE_STACK, 3));
-                        sp.getInventory().offerOrDrop(new ItemStack(MemeItems.MICRO_LOAN, 2));
+                        sp.getInventory().offerOrDrop(new ItemStack(MemeItems.BOSS_COMPASS));
+                        sp.getInventory().offerOrDrop(new ItemStack(MemeItems.SLAP_GLOVE));
                         sp.getInventory().offerOrDrop(new ItemStack(MemeItems.GRANNY_SLIPPER));
-                        sp.getInventory().offerOrDrop(new ItemStack(MemeItems.SANITY_PILL, 2));
+                        sp.getInventory().offerOrDrop(new ItemStack(MemeItems.TAX_HAMMER));
+                        sp.getInventory().offerOrDrop(new ItemStack(MemeItems.GOLD_CHAIN));
+                        sp.getInventory().offerOrDrop(new ItemStack(MemeItems.CYBER_BATTERY));
+                        sp.getInventory().offerOrDrop(new ItemStack(MemeItems.PRESIDENT_MACE));
+                        sp.getInventory().offerOrDrop(new ItemStack(MemeItems.FLIPPER_ZERO));
+                        sp.getInventory().offerOrDrop(new ItemStack(MemeItems.HANDCUFFS));
+                        sp.getInventory().offerOrDrop(new ItemStack(MemeItems.FAKE_PASSPORT, 2));
+                        sp.getInventory().offerOrDrop(new ItemStack(MemeItems.ENERGY_DRINK, 2));
+                        sp.getInventory().offerOrDrop(new ItemStack(MemeItems.TURBO_VAPE));
+                        sp.getInventory().offerOrDrop(new ItemStack(MemeItems.BRIBE_STACK, 2));
                         sp.getInventory().offerOrDrop(new ItemStack(MemeItems.PRIVAT_COFFEE, 2));
                         sp.getInventory().offerOrDrop(new ItemStack(MemeItems.MEGAPHONE, 1));
                         sp.getInventory().offerOrDrop(new ItemStack(MemeItems.STATION_SHAWARMA, 2));
-                        sp.getInventory().offerOrDrop(new ItemStack(MemeItems.ATB_BAG, 1));
+                        sp.getInventory().offerOrDrop(new ItemStack(MemeItems.BORSCHT_BOWL, 2));
                         sp.getInventory().offerOrDrop(new ItemStack(MemeItems.POWERBANK, 1));
+                        sp.getInventory().offerOrDrop(new ItemStack(MemeItems.METRO_TOKEN, 16));
+                        sp.getInventory().offerOrDrop(new ItemStack(MemeItems.BANDURA, 1));
+                        sp.getInventory().offerOrDrop(new ItemStack(MemeItems.METRO2_KEY, 1));
                         sp.getInventory().offerOrDrop(new ItemStack(MemeItems.PRESIDENT_BIKE, 1));
-                        sp.getInventory().offerOrDrop(new ItemStack(MemeItems.KOLOMOYSKY_SPAWN_EGG, 1));
-                        sp.getInventory().offerOrDrop(new ItemStack(MemeItems.DOCTOR_SPAWN_EGG, 1));
-                        sp.getInventory().offerOrDrop(new ItemStack(MemeItems.TCK_SPAWN_EGG, 1));
-                        sp.getInventory().offerOrDrop(new ItemStack(MemeBlocks.PRIVAT_ATM, 1));
-                        sp.getInventory().offerOrDrop(new ItemStack(MemeBlocks.SLOT_MACHINE, 1));
-                        sp.getInventory().offerOrDrop(new ItemStack(MemeBlocks.RADAR_CAMERA, 1));
-                        sp.sendMessage(Text.literal("§a§l[МЕМ-НАБІР 3.0] §fВидано ВСІ предмети, блоки, Велосипед, Коломойського, Лікаря і ТЦК!"), false);
+                        RpSystem.addUah(sp, 2000, "Адмін-набір 6.0");
+                        sp.sendMessage(Text.literal("§a§l[МЕМ-НАБІР 6.0] §fВидано ВСІ предмети, артефакти 4 Босів, Фліппер-Зеро, Кайданки + 2000 ₴!"), false);
+                        return 1;
+                    }))
+                    .then(CommandManager.literal("tp").executes(ctx -> {
+                        ServerPlayerEntity sp = ctx.getSource().getPlayerOrThrow();
+                        var plaza = SocialRatingManager.getCityPlazaPos();
+                        if (plaza != null) {
+                            sp.teleport(sp.getServerWorld(), plaza.getX() + 0.5, plaza.getY() + 0.2, plaza.getZ() + 0.5, 0f, 0f);
+                            sp.sendMessage(Text.literal("§e§l[МІСТО] §fТебе повернено на Центральну Площу Незалежності!"), true);
+                        } else {
+                            sp.sendMessage(Text.literal("§eМісто ще не побудовано — напиши /rating build city"), false);
+                        }
+                        return 1;
+                    }))
+                    .then(CommandManager.literal("boss").executes(ctx -> {
+                        ServerPlayerEntity sp = ctx.getSource().getPlayerOrThrow();
+                        SocialRatingManager.enterMetro2BossArena(sp);
+                        return 1;
+                    }))
+                    .then(CommandManager.literal("story").executes(ctx -> {
+                        ServerPlayerEntity sp = ctx.getSource().getPlayerOrThrow();
+                        sp.sendMessage(Text.literal(QuestManager.getStoryBriefing(sp)), false);
                         return 1;
                     }))
                     .then(CommandManager.literal("quest").executes(ctx -> {
@@ -150,37 +262,28 @@ public class SocialRatingMod implements ModInitializer {
                     .then(CommandManager.literal("build")
                             .then(CommandManager.literal("privat").executes(ctx -> {
                                 ServerPlayerEntity sp = ctx.getSource().getPlayerOrThrow();
-                                var pos = sp.getBlockPos().offset(sp.getHorizontalFacing(), 5);
-                                MemeStructures.buildPrivatBank(sp.getServerWorld(), pos);
-                                sp.sendMessage(Text.literal("§2§l[ПОБУДОВА] §fПобудовано Відділення ПриватБанку з Коломойським, 2 банкоматами й велосипедом!"), false);
+                                MemeStructures.buildPrivatBank(sp.getServerWorld(), sp.getBlockPos().offset(sp.getHorizontalFacing(), 5));
                                 return 1;
                             }))
                             .then(CommandManager.literal("kpp").executes(ctx -> {
                                 ServerPlayerEntity sp = ctx.getSource().getPlayerOrThrow();
-                                var pos = sp.getBlockPos().offset(sp.getHorizontalFacing(), 5);
-                                MemeStructures.buildTaxCheckpoint(sp.getServerWorld(), pos);
-                                sp.sendMessage(Text.literal("§c§l[ПОБУДОВА] §fПобудовано Блокпост Податкової з Камерою Штрафів та Інспекторами!"), false);
+                                MemeStructures.buildTaxCheckpoint(sp.getServerWorld(), sp.getBlockPos().offset(sp.getHorizontalFacing(), 5));
                                 return 1;
                             }))
                             .then(CommandManager.literal("casino").executes(ctx -> {
                                 ServerPlayerEntity sp = ctx.getSource().getPlayerOrThrow();
-                                var pos = sp.getBlockPos().offset(sp.getHorizontalFacing(), 5);
-                                MemeStructures.buildUndergroundCasino(sp.getServerWorld(), pos);
-                                sp.sendMessage(Text.literal("§6§l[ПОБУДОВА] §fПобудовано Підпільне Казино «Лас-Дніпро» з 3 автоматами 777!"), false);
+                                MemeStructures.buildUndergroundCasino(sp.getServerWorld(), sp.getBlockPos().offset(sp.getHorizontalFacing(), 5));
                                 return 1;
                             }))
                             .then(CommandManager.literal("court").executes(ctx -> {
                                 ServerPlayerEntity sp = ctx.getSource().getPlayerOrThrow();
-                                var pos = sp.getBlockPos().offset(sp.getHorizontalFacing(), 5);
-                                MemeStructures.buildPecherskCourt(sp.getServerWorld(), pos);
-                                sp.sendMessage(Text.literal("§6§l[ПОБУДОВА] §fПобудовано Печерський Суд із Суддею, прапором України та камерою СІЗО!"), false);
+                                MemeStructures.buildPecherskCourt(sp.getServerWorld(), sp.getBlockPos().offset(sp.getHorizontalFacing(), 5));
                                 return 1;
                             }))
                             .then(CommandManager.literal("city").executes(ctx -> {
                                 ServerPlayerEntity sp = ctx.getSource().getPlayerOrThrow();
-                                var pos = sp.getBlockPos().offset(sp.getHorizontalFacing(), 4);
-                                MemeStructures.buildUkrainianCity(sp.getServerWorld(), pos);
-                                sp.sendMessage(Text.literal("§e§l[🇺🇦 МІСТО НЕЗЛАМНОСТІ] §fЗгенеровано квартал: АТБ, Нова Пошта, ПриватБанк, ВЛК, Казино, Суд, Прапор України, ТЦК та Поліція!"), false);
+                                MemeStructures.buildUkrainianCity(sp.getServerWorld(), sp.getBlockPos().offset(sp.getHorizontalFacing(), 4));
+                                sp.sendMessage(Text.literal("§e§l[🇺🇦 МІСТО НЕЗЛАМНОСТІ 6.0] §fЗгенеровано мега-місто, метро, ТЕЦ-5, Квартиру, Чорний Ринок і 4 Арени Босів!"), false);
                                 return 1;
                             })))
                     .then(CommandManager.literal("kolomoysky").executes(ctx -> {
@@ -201,7 +304,6 @@ public class SocialRatingMod implements ModInitializer {
                             var look = sp.getRotationVector();
                             bike.refreshPositionAndAngles(sp.getX() + look.x * 2.2, sp.getY(), sp.getZ() + look.z * 2.2, sp.getYaw(), 0f);
                             sp.getServerWorld().spawnEntity(bike);
-                            sp.sendMessage(Text.literal("§e§l[ВЕЛОСИПЕД] §fСідай на ПКМ — заграє «Слуга Народа» і ввімкнеться скін Зеленського!"), false);
                         }
                         return 1;
                     }))
@@ -209,16 +311,14 @@ public class SocialRatingMod implements ModInitializer {
                             .then(CommandManager.argument("amount", IntegerArgumentType.integer(-5000, 5000))
                                     .executes(ctx -> {
                                         ServerPlayerEntity sp = ctx.getSource().getPlayerOrThrow();
-                                        int amt = IntegerArgumentType.getInteger(ctx, "amount");
-                                        SocialRatingManager.addRating(sp, amt, "Рішення адміністрації");
+                                        SocialRatingManager.addRating(sp, IntegerArgumentType.getInteger(ctx, "amount"), "Рішення адміністрації");
                                         return 1;
                                     })))
                     .then(CommandManager.literal("set")
                             .then(CommandManager.argument("amount", IntegerArgumentType.integer(-5000, 50000))
                                     .executes(ctx -> {
                                         ServerPlayerEntity sp = ctx.getSource().getPlayerOrThrow();
-                                        int amt = IntegerArgumentType.getInteger(ctx, "amount");
-                                        SocialRatingManager.setRating(sp, amt, "Перерахунок рейтингу");
+                                        SocialRatingManager.setRating(sp, IntegerArgumentType.getInteger(ctx, "amount"), "Перерахунок рейтингу");
                                         return 1;
                                     })))
             );

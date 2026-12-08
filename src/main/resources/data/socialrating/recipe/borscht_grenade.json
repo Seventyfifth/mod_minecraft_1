@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [" G ", "GBG", " G "],
+  "key": {
+    "G": { "item": "minecraft:gunpowder" },
+    "B": { "item": "socialrating:borscht_bowl" }
+  },
+  "result": { "id": "socialrating:borscht_grenade", "count": 2 }
+}

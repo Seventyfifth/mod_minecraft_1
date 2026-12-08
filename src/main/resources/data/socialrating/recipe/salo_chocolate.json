@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [" C ", "CPC", " C "],
+  "key": {
+    "C": { "item": "minecraft:cocoa_beans" },
+    "P": { "item": "minecraft:cooked_porkchop" }
+  },
+  "result": { "id": "socialrating:salo_chocolate", "count": 2 }
+}

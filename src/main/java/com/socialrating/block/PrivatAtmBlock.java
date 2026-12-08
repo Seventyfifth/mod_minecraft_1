@@ -1,5 +1,6 @@
 package com.socialrating.block;
 
+import com.socialrating.RpSystem;
 import com.socialrating.SocialRatingManager;
 import com.socialrating.item.MemeItems;
 import net.minecraft.block.Block;
@@ -41,6 +42,30 @@ public class PrivatAtmBlock extends Block {
             return ItemActionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
 
+        // 0. Flipper Zero ATM Hack!
+        if (stack.isOf(MemeItems.FLIPPER_ZERO)) {
+            if (!world.isClient && player instanceof ServerPlayerEntity sp) {
+                if (sp.getItemCooldownManager().isCoolingDown(stack.getItem())) return ItemActionResult.CONSUME;
+                sp.getItemCooldownManager().set(stack.getItem(), 160);
+                boolean isHacker = (RpSystem.getProfession(sp) == RpSystem.PROF_HACKER);
+                if (RNG.nextInt(100) < (isHacker ? 70 : 50)) {
+                    int cash = (isHacker ? 550 : 380) + RNG.nextInt(350);
+                    RpSystem.addUah(sp, cash, "Злом Банкомату (Фліппер-Зеро)!");
+                    RpSystem.addWanted(sp, 2, "Злом банкомату Приват24!");
+                    world.playSound(null, pos, SoundEvents.ENTITY_EXPERIENCE_ORB_PICKUP, SoundCategory.BLOCKS, 1.0f, 1.8f);
+                    if (world instanceof ServerWorld sw) {
+                        sw.spawnParticles(ParticleTypes.ELECTRIC_SPARK, pos.getX() + 0.5, pos.getY() + 1.1, pos.getZ() + 0.5, 25, 0.5, 0.5, 0.5, 0.1);
+                    }
+                    sp.sendMessage(Text.literal("§6§l[🐬 ХАКЕРСЬКИЙ УСПІХ!] §fБанкомат видав §a+" + cash + " ₴§f! Тікай — спрацювала сигналізація!"), false);
+                } else {
+                    RpSystem.addWanted(sp, 2, "Невдала спроба злому банкомату!");
+                    world.playSound(null, pos, SoundEvents.BLOCK_DISPENSER_FAIL, SoundCategory.BLOCKS, 1.2f, 0.6f);
+                    sp.sendMessage(Text.literal("§c§l[🚨 СИГНАЛІЗАЦІЯ!] §fБанкомат заблокував Фліппер-Зеро й викликав Поліцію!"), false);
+                }
+            }
+            return ItemActionResult.SUCCESS;
+        }
+
         // 1. Slap / Slipper Vandalism Jackpot!
         if (stack.isOf(MemeItems.SLAP_GLOVE) || stack.isOf(MemeItems.GRANNY_SLIPPER)) {
             if (!world.isClient && player instanceof ServerPlayerEntity sp) {
@@ -48,13 +73,15 @@ public class PrivatAtmBlock extends Block {
                     return ItemActionResult.CONSUME;
                 }
                 sp.getItemCooldownManager().set(stack.getItem(), 80);
-                int loot = 2 + RNG.nextInt(4);
+                int loot = 2 + RNG.nextInt(3);
                 sp.getInventory().offerOrDrop(new ItemStack(Items.EMERALD, loot));
+                RpSystem.addUah(sp, 120, "Трусонув банкомат!");
+                RpSystem.addWanted(sp, 1, "Вандалізм банкомату!");
                 world.playSound(null, pos, SoundEvents.BLOCK_ANVIL_LAND, SoundCategory.BLOCKS, 0.9f, 1.4f);
                 if (world instanceof ServerWorld sw) {
                     sw.spawnParticles(ParticleTypes.EXPLOSION, pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5, 2, 0.3, 0.3, 0.3, 0.05);
                 }
-                sp.sendMessage(Text.literal("§2§l[БАНКОМАТ] §cПОМИЛКА 404! §fЗ переляку виплюнув §a+" + loot + " смарагдів§f!"), false);
+                sp.sendMessage(Text.literal("§2§l[БАНКОМАТ] §cПОМИЛКА 404! §fЗ переляку виплюнув §a+" + loot + " смарагдів §fі §6+120 ₴§f!"), false);
                 SocialRatingManager.addRating(sp, -45, "Вандалізм банкомату! -45");
             }
             return ItemActionResult.SUCCESS;

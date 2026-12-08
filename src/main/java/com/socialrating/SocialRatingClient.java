@@ -2,7 +2,9 @@ package com.socialrating;
 
 import com.socialrating.client.BikeMusicSoundInstance;
 import com.socialrating.client.ClientRatingState;
+import com.socialrating.client.DiiaPhoneScreen;
 import com.socialrating.client.KolomoyskyRenderer;
+import com.socialrating.client.MemeBossRenderer;
 import com.socialrating.client.PresidentBikeModel;
 import com.socialrating.client.PresidentBikeRenderer;
 import com.socialrating.client.SimpleBipedRenderer;
@@ -10,6 +12,7 @@ import com.socialrating.client.SlotMachineScreen;
 import com.socialrating.entity.MemeEntities;
 import com.socialrating.entity.PresidentBikeEntity;
 import com.socialrating.network.RatingSyncPayload;
+import com.socialrating.network.RpPayloads;
 import com.socialrating.network.SlotPayloads;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -39,6 +42,18 @@ public class SocialRatingClient implements ClientModInitializer {
             });
         });
 
+        ClientPlayNetworking.registerGlobalReceiver(RpPayloads.RpStateSyncPayload.PACKET_ID, (payload, context) -> {
+            context.client().execute(() -> {
+                ClientRatingState.updateRp(payload.uah(), payload.bankUah(), payload.wantedStars(), payload.energy(), payload.professionId(), payload.bossesMask());
+            });
+        });
+
+        ClientPlayNetworking.registerGlobalReceiver(RpPayloads.OpenPhoneScreenPayload.PACKET_ID, (payload, context) -> {
+            context.client().execute(() -> {
+                context.client().setScreen(new DiiaPhoneScreen(payload.deliveryText(), payload.cityCoordsText()));
+            });
+        });
+
         ClientPlayNetworking.registerGlobalReceiver(SlotPayloads.OpenSlotScreenPayload.PACKET_ID, (payload, context) -> {
             context.client().execute(() -> {
                 context.client().setScreen(new SlotMachineScreen(payload.pos()));
@@ -57,6 +72,8 @@ public class SocialRatingClient implements ClientModInitializer {
         EntityRendererRegistry.register(MemeEntities.POLICE, ctx -> new SimpleBipedRenderer<>(ctx, "police.png"));
         EntityRendererRegistry.register(MemeEntities.DOCTOR, ctx -> new SimpleBipedRenderer<>(ctx, "doctor.png"));
         EntityRendererRegistry.register(MemeEntities.TCK_OFFICER, ctx -> new SimpleBipedRenderer<>(ctx, "tck_officer.png"));
+        EntityRendererRegistry.register(MemeEntities.BOUNCER, ctx -> new SimpleBipedRenderer<>(ctx, "bouncer.png"));
+        EntityRendererRegistry.register(MemeEntities.MEME_BOSS, MemeBossRenderer::new);
         EntityModelLayerRegistry.registerModelLayer(PresidentBikeRenderer.MODEL_LAYER, PresidentBikeModel::getTexturedModelData);
         EntityRendererRegistry.register(MemeEntities.PRESIDENT_BIKE, PresidentBikeRenderer::new);
         HudRenderCallback.EVENT.register(this::renderSocialRatingHud);
@@ -107,25 +124,33 @@ public class SocialRatingClient implements ClientModInitializer {
         int rating = ClientRatingState.getRating();
         String rank = SocialRatingManager.rankName(rating);
         int rankCol = SocialRatingManager.rankColor(rating);
+        int profIdx = Math.max(0, Math.min(RpSystem.PROF_NAMES.length - 1, ClientRatingState.getProfessionId()));
+        int stars = ClientRatingState.getWantedStars();
+        int energy = ClientRatingState.getEnergy();
 
-        // 1. Sleek Top-Left Social Rating + Active Law + Active Quest Card
-        String line1 = "СОЦІАЛЬНИЙ РЕЙТИНГ: " + rating;
-        String line2 = "РАНҐ: " + rank;
-        String line3 = "ЗАКОН: " + ClientRatingState.getActiveLaw();
-        String line4 = "КВЕСТ: " + ClientRatingState.getActiveQuest();
-        int boxW = Math.max(Math.max(tr.getWidth(line1), tr.getWidth(line2)), Math.max(tr.getWidth(line3), tr.getWidth(line4))) + 20;
-        int boxX = 10;
-        int boxY = 10;
-        int boxH = 58;
+        String starStr = stars > 0 ? ("§c" + "★".repeat(stars) + "§7" + "☆".repeat(5 - stars)) : "§a0★";
+        String line1 = "РЕЙТИНГ: " + rating + "  |  §6" + ClientRatingState.getUah() + " ₴ §7(Банк: " + ClientRatingState.getBankUah() + "₴)";
+        String line2 = rank + "  |  §f" + RpSystem.PROF_NAMES[profIdx];
+        String line3 = "ЕНЕРГІЯ: " + energy + "%  |  РОЗШУК: " + starStr + "  |  §6БОСИ: " + ClientRatingState.getDefeatedBossesCount() + "/4";
+        String line4 = "ЗАКОН: " + ClientRatingState.getActiveLaw();
+        String line5 = "КВЕСТ: " + ClientRatingState.getActiveQuest();
 
+        int maxW = Math.max(tr.getWidth(line1), Math.max(tr.getWidth(line2), Math.max(tr.getWidth(line3), Math.max(tr.getWidth(line4), tr.getWidth(line5)))));
+        int boxW = maxW + 18;
+        int boxX = 8;
+        int boxY = 8;
+        int boxH = 68;
+
+        int accentCol = (stars >= 3 && ((System.currentTimeMillis() / 300L) % 2 == 0)) ? 0xFFEF4444 : rankCol;
         ctx.fill(boxX, boxY, boxX + boxW, boxY + boxH, 0xBB090D16);
-        ctx.fill(boxX, boxY, boxX + 3, boxY + boxH, rankCol);
-        ctx.drawTextWithShadow(tr, line1, boxX + 10, boxY + 5, 0xFFF8FAFC);
-        ctx.drawTextWithShadow(tr, line2, boxX + 10, boxY + 18, rankCol);
-        ctx.drawTextWithShadow(tr, line3, boxX + 10, boxY + 31, 0xFFFACC15);
-        ctx.drawTextWithShadow(tr, line4, boxX + 10, boxY + 44, 0xFF38BDF8);
+        ctx.fill(boxX, boxY, boxX + 3, boxY + boxH, accentCol);
+        ctx.drawTextWithShadow(tr, line1, boxX + 9, boxY + 5, 0xFFF8FAFC);
+        ctx.drawTextWithShadow(tr, line2, boxX + 9, boxY + 17, rankCol);
+        ctx.drawTextWithShadow(tr, line3, boxX + 9, boxY + 29, energy <= 20 ? 0xFFF87171 : 0xFF34D399);
+        ctx.drawTextWithShadow(tr, line4, boxX + 9, boxY + 41, 0xFFFACC15);
+        ctx.drawTextWithShadow(tr, line5, boxX + 9, boxY + 53, 0xFF38BDF8);
 
-        // 2. Dramatic Meme Popup Banner (+/- RATING) at Top-Center!
+        // Dramatic Meme Popup Banner (+/- RATING) at Top-Center!
         float pop = ClientRatingState.getPopupProgress();
         if (pop >= 0.0f && pop <= 1.0f) {
             int delta = ClientRatingState.getLastDelta();

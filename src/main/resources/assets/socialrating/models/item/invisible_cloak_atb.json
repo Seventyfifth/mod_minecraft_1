@@ -1,0 +1,4 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": { "layer0": "socialrating:item/invisible_cloak_atb" }
+}

@@ -200,6 +200,82 @@ public class HeldItemRendererMixin {
                     matrices.translate(-side * 0.18f * lift + zap, 0.26f * lift, -0.15f * lift);
                     matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(side * 180.0f * p));
                 }
+                case MemeItems.ANIM_BORSCHT -> {
+                    // Warm spoon-slurp lift toward mouth!
+                    float lift = (float) Math.sin(p * Math.PI);
+                    matrices.translate(-side * 0.30f * lift, 0.24f * lift, -0.22f * lift);
+                    matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(32.0f * lift));
+                }
+                case MemeItems.ANIM_PARCEL -> {
+                    // Vigorous parcel box shake -> pop open!
+                    float shake = (float) Math.sin(p * Math.PI * 12.0f) * 0.07f;
+                    float pop = (float) Math.sin(p * Math.PI);
+                    matrices.translate(-side * 0.16f * pop + shake, 0.14f * pop, -0.20f * pop);
+                    matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(shake * 280.0f));
+                }
+                case MemeItems.ANIM_MONO_CARD -> {
+                    // Smooth NFC contactless card tap forward!
+                    float tap = (float) Math.sin(p * Math.PI);
+                    matrices.translate(-side * 0.22f * tap, 0.08f * tap, -0.34f * tap);
+                    matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(-55.0f * tap));
+                }
+                case MemeItems.ANIM_MACE -> {
+                    // Royal 360-degree Mace flourish & skyward strike!
+                    float rise = (float) Math.sin(p * Math.PI);
+                    matrices.translate(-side * 0.15f * rise, 0.36f * rise, -0.22f * rise);
+                    matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(side * 360.0f * p));
+                }
+                case MemeItems.ANIM_UZ_TEA -> {
+                    // Warm railway podstakannik sip with gentle train-sway!
+                    float sip = (float) Math.sin(p * Math.PI);
+                    float sway = (float) Math.sin(p * Math.PI * 6.0f) * 0.025f;
+                    matrices.translate(-side * 0.30f * sip + sway, 0.22f * sip, -0.22f * sip);
+                    matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(side * 34.0f * sip));
+                }
+                case MemeItems.ANIM_BANDURA -> {
+                    // Expressive Bandura strumming sweep across body!
+                    float hold = (float) Math.sin(p * Math.PI);
+                    float strum = (float) Math.sin(p * Math.PI * 8.0f);
+                    matrices.translate(-side * 0.24f * hold, 0.10f * hold + 0.05f * strum, -0.18f * hold);
+                    matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(side * 22.0f * strum));
+                }
+                case MemeItems.ANIM_FLIPPER -> {
+                    // Hacker scan sweep!
+                    float scan = (float) Math.sin(p * Math.PI * 4.0f);
+                    float lift = (float) Math.sin(p * Math.PI);
+                    matrices.translate(-side * 0.20f * lift + 0.08f * scan, 0.14f * lift, -0.26f * lift);
+                    matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(side * 30.0f * scan));
+                }
+                case MemeItems.ANIM_HANDCUFFS -> {
+                    // Snappy Police Handcuff thrust!
+                    float thrust = (float) Math.sin(p * Math.PI);
+                    matrices.translate(-side * 0.18f * thrust, 0.10f * thrust, -0.42f * thrust);
+                    matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(side * 180.0f * p));
+                }
+                case MemeItems.ANIM_ENERGY_DRINK -> {
+                    // Rapid Non-Stop chug!
+                    float chug = (float) Math.sin(p * Math.PI);
+                    matrices.translate(-side * 0.34f * chug, 0.26f * chug, -0.22f * chug);
+                    matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(side * 55.0f * chug));
+                }
+                case MemeItems.ANIM_TAX_HAMMER -> {
+                    // Heavy Overhead Tax Hammer Slam!
+                    float slam = (float) Math.sin(p * Math.PI);
+                    matrices.translate(-side * 0.12f * slam, 0.34f * slam - 0.40f * p * p, -0.35f * slam);
+                    matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(-115.0f * slam));
+                }
+                case MemeItems.ANIM_GOLD_CHAIN -> {
+                    // Proud 90s Gold Chain flex!
+                    float flex = (float) Math.sin(p * Math.PI);
+                    matrices.translate(-side * 0.20f * flex, 0.20f * flex, -0.22f * flex);
+                    matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(side * 360.0f * p));
+                }
+                case MemeItems.ANIM_CYBER_BATTERY -> {
+                    // High-voltage lightning channel!
+                    float surge = (float) Math.sin(p * Math.PI);
+                    float zap = (float) Math.sin(p * 110.0f) * 0.03f * surge;
+                    matrices.translate(-side * 0.16f * surge + zap, 0.28f * surge + zap, -0.26f * surge);
+                }
                 default -> {}
             }
         }

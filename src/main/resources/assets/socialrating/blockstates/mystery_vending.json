@@ -1,0 +1,5 @@
+{
+  "variants": {
+    "": { "model": "socialrating:block/mystery_vending" }
+  }
+}

@@ -10,14 +10,14 @@ import net.minecraft.text.Text;
 import net.minecraft.util.math.BlockPos;
 
 /**
- * Full Interactive Animated 3-Reel Casino "Три Сімки" GUI!
- * Spins 3 visual reels with staggered sequential stops and glowing jackpot marquee bulbs.
+ * Razor-Sharp (ZERO BLUR!) Interactive Animated 3-Reel Casino "Три Сімки" GUI!
+ * Overrides renderBackground() cleanly so Minecraft 1.21.1's menu blur shader NEVER blurs the slot cabinet!
  */
 public class SlotMachineScreen extends Screen {
-    private static final String[] SYMBOLS = {"7", "♦", "♣", "☕", "☠", "☺"};
+    private static final String[] SYMBOLS = {"7", "◆", "♣", "U", "X", "O"};
     private static final String[] NAMES = {"СІМКА", "АЛМАЗ", "ФАРТ", "КАВА", "ЧЕРЕП", "КЛОУН"};
     private static final int[] BG_COLORS = {
-            0xFF7F1D1D, // 7 -> Crimson Gold
+            0xFF7F1D1D, // 7 -> Crimson
             0xFF0C4A6E, // Diamond -> Cyan Blue
             0xFF064E3B, // Clover -> Emerald
             0xFF451A03, // Coffee -> Warm Espresso
@@ -29,7 +29,7 @@ public class SlotMachineScreen extends Screen {
             0xFF38BDF8,
             0xFF34D399,
             0xFFF59E0B,
-            0xFF94A3B8,
+            0xFFCBD5E1,
             0xFFF472B6
     };
 
@@ -57,7 +57,7 @@ public class SlotMachineScreen extends Screen {
         int cx = this.width / 2;
         int cy = this.height / 2;
 
-        this.spinButton = ButtonWidget.builder(Text.literal("🎰 КРУТИТИ (1 Смарагд / Золото)"), btn -> {
+        this.spinButton = ButtonWidget.builder(Text.literal("★ КРУТИТИ (1 Смарагд / Золото) ★"), btn -> {
             if (this.spinning) return;
             this.spinning = true;
             this.spinStartMs = System.currentTimeMillis();
@@ -66,7 +66,7 @@ public class SlotMachineScreen extends Screen {
             this.displayedMessage = "Барабани крутяться…";
             btn.active = false;
             ClientPlayNetworking.send(new SlotPayloads.SpinSlotRequestPayload(this.blockPos));
-        }).dimensions(cx - 105, cy + 56, 210, 24).build();
+        }).dimensions(cx - 110, cy + 56, 220, 24).build();
 
         ButtonWidget closeButton = ButtonWidget.builder(Text.literal("Закрити"), btn -> this.close())
                 .dimensions(cx - 50, cy + 86, 100, 20).build();
@@ -77,7 +77,6 @@ public class SlotMachineScreen extends Screen {
 
     public void onServerResult(int r1, int r2, int r3, int tier, String msg) {
         if (tier == 0) {
-            // Not enough Emerald / Gold
             this.spinning = false;
             this.displayedTier = 0;
             this.displayedMessage = msg;
@@ -91,14 +90,24 @@ public class SlotMachineScreen extends Screen {
         this.pendingMessage = msg;
     }
 
+    /**
+     * CRITICAL 1.21.1 FIX: Override renderBackground so vanilla does NOT run the Gaussian blur shader
+     * over our slot machine cabinet! Only draws a crisp translucent dark dim behind the cabinet.
+     */
+    @Override
+    public void renderBackground(DrawContext ctx, int mouseX, int mouseY, float delta) {
+        ctx.fill(0, 0, this.width, this.height, 0x9905070C);
+    }
+
     @Override
     public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
+        // 1. Render crisp dark dim + widgets FIRST via renderBackground, then draw cabinet, then widgets!
         this.renderBackground(ctx, mouseX, mouseY, delta);
 
         int cx = this.width / 2;
         int cy = this.height / 2;
-        int panelW = 256;
-        int panelH = 224;
+        int panelW = 268;
+        int panelH = 230;
         int left = cx - panelW / 2;
         int top = cy - panelH / 2;
 
@@ -129,25 +138,25 @@ public class SlotMachineScreen extends Screen {
             }
         }
 
-        // 1. Outer Gold-Bordered Neon Cabinet
+        // 2. Crisp Gold-Bordered Neon Cabinet
         ctx.fill(left - 3, top - 3, left + panelW + 3, top + panelH + 3, 0xFFFACC15);
-        ctx.fill(left, top, left + panelW, top + panelH, 0xF0120B1C);
+        ctx.fill(left, top, left + panelW, top + panelH, 0xFF130B1E);
 
         // Flashing Casino Marquee Bulbs along top & bottom!
-        int bulbPhase = (int) ((now / 200L) % 2);
+        int bulbPhase = (int) ((now / 220L) % 2);
         for (int i = 0; i < 12; i++) {
-            int bx = left + 12 + i * 21;
+            int bx = left + 14 + i * 21;
             int col = ((i + bulbPhase) % 2 == 0) ? 0xFFFACC15 : 0xFFEF4444;
-            ctx.fill(bx, top + 4, bx + 5, top + 9, col);
-            ctx.fill(bx, top + panelH - 9, bx + 5, top + panelH - 4, col);
+            ctx.fill(bx, top + 5, bx + 5, top + 10, col);
+            ctx.fill(bx, top + panelH - 10, bx + 5, top + panelH - 5, col);
         }
 
-        // Title Banner
-        ctx.drawCenteredTextWithShadow(this.textRenderer, "§6§l★ КАЗИНО «ТРИ СІМКИ» ★", cx, top + 16, 0xFFFACC15);
+        // Crisp Title Banner
+        ctx.drawCenteredTextWithShadow(this.textRenderer, "§6§l*** КАЗИНО «ТРИ СІМКИ» ***", cx, top + 17, 0xFFFACC15);
 
-        // 2. Three Large Animated Reel Windows
-        int reelW = 68;
-        int reelH = 82;
+        // 3. Three Large Crisp Animated Reel Windows with Custom Pixel Icons!
+        int reelW = 72;
+        int reelH = 84;
         int gap = 10;
         int startX = cx - (reelW * 3 + gap * 2) / 2;
         int reelY = top + 34;
@@ -158,40 +167,84 @@ public class SlotMachineScreen extends Screen {
             int bgCol = BG_COLORS[symIdx];
             int accCol = ACCENT_COLORS[symIdx];
 
-            // Reel chrome border & inner glass
-            ctx.fill(rx - 2, reelY - 2, rx + reelW + 2, reelY + reelH + 2, this.displayedTier == 3 ? 0xFFFACC15 : 0xFF64748B);
+            // Chrome border & inner reel window
+            int borderCol = (this.displayedTier == 3 && !this.spinning) ? 0xFFFACC15 : 0xFF94A3B8;
+            ctx.fill(rx - 2, reelY - 2, rx + reelW + 2, reelY + reelH + 2, borderCol);
             ctx.fill(rx, reelY, rx + reelW, reelY + reelH, bgCol);
 
-            // Reel top & bottom shading for cylindrical depth
-            ctx.fill(rx, reelY, rx + reelW, reelY + 12, 0x66000000);
-            ctx.fill(rx, reelY + reelH - 12, rx + reelW, reelY + reelH, 0x66000000);
+            // Subtle top/bottom roller shadow
+            ctx.fill(rx, reelY, rx + reelW, reelY + 10, 0x55000000);
+            ctx.fill(rx, reelY + reelH - 10, rx + reelW, reelY + reelH, 0x55000000);
 
-            // Big Scaled Symbol in Center!
-            ctx.getMatrices().push();
-            ctx.getMatrices().translate(rx + reelW / 2.0f, reelY + 22.0f, 0.0f);
-            ctx.getMatrices().scale(3.0f, 3.0f, 1.0f);
-            ctx.drawCenteredTextWithShadow(this.textRenderer, SYMBOLS[symIdx], 0, 0, accCol);
-            ctx.getMatrices().pop();
+            // Draw crisp custom geometric emblem inside reel!
+            drawReelEmblem(ctx, rx + reelW / 2, reelY + 34, symIdx, accCol);
 
-            // Symbol Name Plate at Bottom of Reel
-            ctx.drawCenteredTextWithShadow(this.textRenderer, NAMES[symIdx], rx + reelW / 2, reelY + reelH - 16, 0xFFF8FAFC);
+            // Crisp Name Plate
+            ctx.drawCenteredTextWithShadow(this.textRenderer, NAMES[symIdx], rx + reelW / 2, reelY + reelH - 15, 0xFFF8FAFC);
         }
 
-        // Center payline indicator arrows
-        ctx.fill(startX - 8, reelY + reelH / 2 - 2, startX - 3, reelY + reelH / 2 + 2, 0xFFEF4444);
-        ctx.fill(startX + reelW * 3 + gap * 2 + 3, reelY + reelH / 2 - 2, startX + reelW * 3 + gap * 2 + 8, reelY + reelH / 2 + 2, 0xFFEF4444);
+        // Payline indicators
+        ctx.fill(startX - 9, reelY + reelH / 2 - 2, startX - 3, reelY + reelH / 2 + 2, 0xFFEF4444);
+        ctx.fill(startX + reelW * 3 + gap * 2 + 3, reelY + reelH / 2 - 2, startX + reelW * 3 + gap * 2 + 9, reelY + reelH / 2 + 2, 0xFFEF4444);
 
-        // 3. Result Status Banner
+        // 4. Result Banner
         int msgCol = switch (this.displayedTier) {
             case 3 -> 0xFFFACC15;
             case 2 -> 0xFF34D399;
             case 1 -> 0xFFF87171;
             default -> 0xFFE2E8F0;
         };
-        ctx.fill(left + 10, reelY + reelH + 10, left + panelW - 10, reelY + reelH + 34, 0xAA000000);
+        ctx.fill(left + 10, reelY + reelH + 10, left + panelW - 10, reelY + reelH + 34, 0xFF090610);
         ctx.drawCenteredTextWithShadow(this.textRenderer, this.displayedMessage, cx, reelY + reelH + 18, msgCol);
 
-        super.render(ctx, mouseX, mouseY, delta);
+        // 5. Render Buttons cleanly ON TOP of the cabinet (without calling renderBackground again!)
+        for (var child : this.children()) {
+            if (child instanceof net.minecraft.client.gui.Drawable drawable) {
+                drawable.render(ctx, mouseX, mouseY, delta);
+            }
+        }
+    }
+
+    private void drawReelEmblem(DrawContext ctx, int cx, int cy, int symIdx, int col) {
+        switch (symIdx) {
+            case 0 -> { // Bold Golden "7"
+                ctx.fill(cx - 12, cy - 16, cx + 12, cy - 10, col);
+                ctx.fill(cx + 4, cy - 10, cx + 11, cy - 2, col);
+                ctx.fill(cx - 1, cy - 2, cx + 6, cy + 6, col);
+                ctx.fill(cx - 6, cy + 6, cx + 1, cy + 16, col);
+            }
+            case 1 -> { // Crisp Cyan Diamond
+                ctx.fill(cx - 4, cy - 14, cx + 4, cy + 14, col);
+                ctx.fill(cx - 10, cy - 8, cx + 10, cy + 8, col);
+                ctx.fill(cx - 14, cy - 3, cx + 14, cy + 3, col);
+                ctx.fill(cx - 4, cy - 6, cx + 2, cy, 0xFFE0F2FE);
+            }
+            case 2 -> { // Lucky Emerald Four-Leaf Clover
+                ctx.fill(cx - 11, cy - 11, cx - 1, cy - 1, col);
+                ctx.fill(cx + 1, cy - 11, cx + 11, cy - 1, col);
+                ctx.fill(cx - 11, cy + 1, cx - 1, cy + 11, col);
+                ctx.fill(cx + 1, cy + 1, cx + 11, cy + 11, col);
+                ctx.fill(cx - 2, cy + 9, cx + 2, cy + 17, 0xFF059669);
+            }
+            case 3 -> { // Privat Coffee Cup
+                ctx.fill(cx - 10, cy - 12, cx + 10, cy - 8, 0xFFF8FAFC);
+                ctx.fill(cx - 8, cy - 8, cx + 8, cy + 14, 0xFF10B981);
+                ctx.fill(cx - 5, cy - 2, cx + 5, cy + 6, 0xFFFACC15);
+            }
+            case 4 -> { // Skull
+                ctx.fill(cx - 11, cy - 12, cx + 11, cy + 6, col);
+                ctx.fill(cx - 7, cy + 6, cx + 7, cy + 13, col);
+                ctx.fill(cx - 7, cy - 5, cx - 2, cy + 1, 0xFF0F172A);
+                ctx.fill(cx + 2, cy - 5, cx + 7, cy + 1, 0xFF0F172A);
+            }
+            default -> { // Meme Clown
+                ctx.fill(cx - 10, cy - 10, cx + 10, cy + 10, 0xFFF8FAFC);
+                ctx.fill(cx - 14, cy - 12, cx - 8, cy - 2, col);
+                ctx.fill(cx + 8, cy - 12, cx + 14, cy - 2, col);
+                ctx.fill(cx - 3, cy - 2, cx + 3, cy + 4, 0xFFEF4444);
+                ctx.fill(cx - 7, cy + 6, cx + 7, cy + 9, 0xFFEF4444);
+            }
+        }
     }
 
     @Override

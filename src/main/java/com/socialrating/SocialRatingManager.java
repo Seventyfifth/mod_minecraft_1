@@ -1,6 +1,8 @@
 package com.socialrating;
 
 import com.socialrating.block.MemeBlocks;
+import com.socialrating.entity.MemeBossEntity;
+import com.socialrating.entity.MemeEntities;
 import com.socialrating.entity.PresidentBikeEntity;
 import com.socialrating.network.RatingSyncPayload;
 import com.socialrating.world.MemeStructures;
@@ -41,8 +43,15 @@ public final class SocialRatingManager {
     private static final Map<UUID, Integer> PENDING_COLLECTORS = new HashMap<>();
     private static final Map<UUID, Integer> IMMUNITY_TICKS = new HashMap<>();
     private static final Map<UUID, Integer> RADAR_COOLDOWN = new HashMap<>();
+    private static final Map<UUID, Integer> FARE_COOLDOWN = new HashMap<>();
     private static final Random RNG = new Random();
     private static int globalTick = 0;
+
+    // Auto-Spawned City & Underground Metro Coordinates (persisted per world!)
+    private static BlockPos cityOrigin = null;
+    private static BlockPos metroNorthPos = null;
+    private static BlockPos metroSouthPos = null;
+    private static BlockPos metro2ArenaPos = null;
 
     // Absurd Server-Wide "Закон Дня" (rotates every 3 minutes or via /rating law)
     public static final String[] LAWS = {
@@ -100,6 +109,86 @@ public final class SocialRatingManager {
         }
     }
 
+    public static void setCityAnchors(BlockPos origin, BlockPos northMetro, BlockPos southMetro, BlockPos metro2) {
+        cityOrigin = origin;
+        metroNorthPos = northMetro;
+        metroSouthPos = southMetro;
+        metro2ArenaPos = metro2;
+    }
+
+    public static BlockPos getCityOrigin() {
+        return cityOrigin;
+    }
+
+    public static BlockPos getCityPlazaPos() {
+        if (cityOrigin == null) return null;
+        return cityOrigin.add(30, 1, 26);
+    }
+
+    public static BlockPos findOppositeMetroStation(BlockPos current) {
+        if (metroNorthPos == null || metroSouthPos == null) return null;
+        double dNorth = current.getSquaredDistance(metroNorthPos);
+        double dSouth = current.getSquaredDistance(metroSouthPos);
+        return dNorth < dSouth ? metroSouthPos : metroNorthPos;
+    }
+
+    public static void ensureCityBuiltOnFirstJoin(ServerPlayerEntity player) {
+        ServerWorld sw = player.getServerWorld();
+        if (cityOrigin == null && sw.getRegistryKey() == net.minecraft.world.World.OVERWORLD) {
+            int cx = player.getBlockX() - 30;
+            int cz = player.getBlockZ() - 26;
+            int cy = Math.max(66, sw.getTopY(net.minecraft.world.Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, player.getBlockX(), player.getBlockZ()));
+            BlockPos origin = new BlockPos(cx, cy, cz);
+            MemeStructures.buildUkrainianCity(sw, origin);
+            BlockPos plaza = origin.add(30, 1, 26);
+            sw.setSpawnPos(plaza, 0f);
+            player.teleport(sw, plaza.getX() + 0.5, plaza.getY() + 0.2, plaza.getZ() + 0.5, 0f, 0f);
+            if (player.getServer() != null) {
+                save(player.getServer());
+            }
+        }
+        // Humble RP Starter Pack for EVERY new citizen (solo & every friend joining multiplayer!)
+        if (!RATINGS.containsKey(player.getUuid())) {
+            RATINGS.put(player.getUuid(), DEFAULT_RATING);
+            player.getInventory().offerOrDrop(new ItemStack(com.socialrating.item.MemeItems.MEME_PHONE, 1));
+            player.getInventory().offerOrDrop(new ItemStack(com.socialrating.item.MemeItems.METRO_TOKEN, 1));
+            player.getInventory().offerOrDrop(new ItemStack(Items.BREAD, 2));
+            if (cityOrigin != null && player.getWorld().getRegistryKey() == net.minecraft.world.World.OVERWORLD) {
+                BlockPos plaza = cityOrigin.add(30, 1, 26);
+                player.teleport(sw, plaza.getX() + 0.5, plaza.getY() + 0.2, plaza.getZ() + 0.5, 0f, 0f);
+            }
+            if (player.getServer() != null) {
+                save(player.getServer());
+            }
+        }
+    }
+
+    public static void enterMetro2BossArena(ServerPlayerEntity player) {
+        ServerWorld sw = player.getServerWorld();
+        BlockPos arena = metro2ArenaPos;
+        if (arena == null) {
+            arena = player.getBlockPos().down(12);
+            MemeStructures.buildMetro2BossBunker(sw, arena);
+            metro2ArenaPos = arena;
+        }
+        player.dismountVehicle();
+        player.teleport(sw, arena.getX() + 5.5, arena.getY() + 1.2, arena.getZ() + 2.5, 0f, 0f);
+
+        // Spawn Real Multi-Phase Boss I with Live ServerBossBar!
+        var existing = sw.getEntitiesByClass(MemeBossEntity.class, net.minecraft.util.math.Box.of(arena.toCenterPos(), 24, 12, 24), e -> e.isAlive());
+        if (existing.isEmpty()) {
+            MemeBossEntity boss = MemeEntities.MEME_BOSS.create(sw);
+            if (boss != null) {
+                boss.configureBoss(MemeBossEntity.BOSS_TAX);
+                boss.refreshPositionAndAngles(arena.getX() + 5.5, arena.getY() + 1.2, arena.getZ() + 8.0, 180f, 0f);
+                boss.setTarget(player);
+                sw.spawnEntity(boss);
+            }
+        }
+        sw.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ENTITY_RAVAGER_ROAR, SoundCategory.HOSTILE, 1.3f, 0.75f);
+        player.sendMessage(Text.literal("§4§l[🚇 СЕКРЕТНЕ МЕТРО-2] §cТИ ПРОНИК У БУНКЕР БОССА I! §fПереможи §4Главу Податкової 3000§f! (Можна викликати повторно на Терміналі Босса!)"), false);
+    }
+
     public static void load(MinecraftServer server) {
         RATINGS.clear();
         JUMP_COUNTER.clear();
@@ -107,9 +196,16 @@ public final class SocialRatingManager {
         PENDING_COLLECTORS.clear();
         IMMUNITY_TICKS.clear();
         RADAR_COOLDOWN.clear();
+        FARE_COOLDOWN.clear();
+        cityOrigin = null;
+        metroNorthPos = null;
+        metroSouthPos = null;
+        metro2ArenaPos = null;
         MemeStructures.clearCache();
         CourtSystem.clear();
         QuestManager.clear();
+        RpSystem.clear();
+        SecretChaosManager.clear();
         activeLawIndex = 0;
 
         Path file = server.getSavePath(WorldSavePath.ROOT).resolve("social_rating_3000.properties");
@@ -117,9 +213,27 @@ public final class SocialRatingManager {
             Properties props = new Properties();
             try (InputStream in = Files.newInputStream(file)) {
                 props.load(in);
+                RpSystem.loadFromProps(props);
+                if (props.containsKey("city_x")) {
+                    cityOrigin = new BlockPos(
+                            Integer.parseInt(props.getProperty("city_x")),
+                            Integer.parseInt(props.getProperty("city_y")),
+                            Integer.parseInt(props.getProperty("city_z"))
+                    );
+                    metroNorthPos = cityOrigin.add(21, -11, 14);
+                    metroSouthPos = cityOrigin.add(21, -11, 44);
+                    metro2ArenaPos = cityOrigin.add(11, -12, 25);
+                }
                 for (String key : props.stringPropertyNames()) {
+                    if (key.startsWith("city_") || key.startsWith("uah_") || key.startsWith("bank_")
+                            || key.startsWith("wanted_") || key.startsWith("energy_")
+                            || key.startsWith("prof_") || key.startsWith("bosses_")) continue;
                     try {
-                        RATINGS.put(UUID.fromString(key), Integer.parseInt(props.getProperty(key)));
+                        if (key.startsWith("quest_")) {
+                            QuestManager.setStage(UUID.fromString(key.substring(6)), Integer.parseInt(props.getProperty(key)));
+                        } else {
+                            RATINGS.put(UUID.fromString(key), Integer.parseInt(props.getProperty(key)));
+                        }
                     } catch (Exception ignored) {}
                 }
             } catch (Exception ignored) {}
@@ -129,9 +243,18 @@ public final class SocialRatingManager {
     public static void save(MinecraftServer server) {
         Path file = server.getSavePath(WorldSavePath.ROOT).resolve("social_rating_3000.properties");
         Properties props = new Properties();
+        if (cityOrigin != null) {
+            props.setProperty("city_x", String.valueOf(cityOrigin.getX()));
+            props.setProperty("city_y", String.valueOf(cityOrigin.getY()));
+            props.setProperty("city_z", String.valueOf(cityOrigin.getZ()));
+        }
         for (Map.Entry<UUID, Integer> e : RATINGS.entrySet()) {
             props.setProperty(e.getKey().toString(), String.valueOf(e.getValue()));
         }
+        for (Map.Entry<UUID, Integer> q : QuestManager.allStages().entrySet()) {
+            props.setProperty("quest_" + q.getKey().toString(), String.valueOf(q.getValue()));
+        }
+        RpSystem.saveToProps(props);
         try (OutputStream out = Files.newOutputStream(file)) {
             props.store(out, "Social Rating 3000 Data");
         } catch (Exception ignored) {}
@@ -181,6 +304,7 @@ public final class SocialRatingManager {
     public static void syncOnJoin(ServerPlayerEntity player) {
         int r = getRating(player);
         sync(player, r, 0, "Ласкаво просимо! Твій рейтинг: " + r, 0);
+        RpSystem.sync(player);
     }
 
     private static void sync(ServerPlayerEntity player, int rating, int delta, String reason, int animId) {
@@ -204,6 +328,8 @@ public final class SocialRatingManager {
     public static void onServerTick(MinecraftServer server) {
         globalTick++;
         CourtSystem.tick(server);
+        RpSystem.tick(server, globalTick);
+        SecretChaosManager.tick(server, globalTick);
 
         // Rotate absurd "Закон Дня" every 3 minutes (3600 ticks)
         if (globalTick % 3600 == 0 && !server.getPlayerManager().getPlayerList().isEmpty()) {
@@ -222,6 +348,17 @@ public final class SocialRatingManager {
 
             int rCd = RADAR_COOLDOWN.getOrDefault(id, 0);
             if (rCd > 0) RADAR_COOLDOWN.put(id, rCd - 1);
+
+            int fCd = FARE_COOLDOWN.getOrDefault(id, 0);
+            if (fCd > 0) FARE_COOLDOWN.put(id, fCd - 1);
+
+            // Detect jumping over Metro Turnstile ("Заєць у метро!")
+            if (fCd <= 0 && !player.isCreative() && player.getServerWorld().getBlockState(player.getBlockPos().down()).isOf(MemeBlocks.METRO_TURNSTILE)) {
+                FARE_COOLDOWN.put(id, 80);
+                player.sendMessage(Text.literal("§c§l[🚨 ОХОРОНА МЕТРО] §fСТОЙ, ЗАЄЦЬ!! Куди через турнікет без жетона?! Штраф -50!"), false);
+                addRating(player, -50, "Проїзд зайцем у метро! -50");
+                RpSystem.addWanted(player, 1, "Проїзд зайцем у метро!");
+            }
 
             // Scheduled Micro-Loan Collectors ambush!
             Integer pending = PENDING_COLLECTORS.get(id);
@@ -325,6 +462,7 @@ public final class SocialRatingManager {
                         sw.playSound(null, p, SoundEvents.BLOCK_DISPENSER_DISPENSE, SoundCategory.BLOCKS, 1.2f, 2.0f);
                         player.sendMessage(Text.literal("§c§l[📸 КАМЕРА ШТРАФІВ] §fСпалах! Перевищення швидкості! -35 Рейтингу!"), false);
                         addRating(player, -35, "📸 Штраф з камери швидкості!");
+                        RpSystem.addWanted(player, 1, "Перевищення швидкості на камеру!");
                         return;
                     }
                 }
