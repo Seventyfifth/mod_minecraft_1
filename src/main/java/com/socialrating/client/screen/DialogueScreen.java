@@ -50,7 +50,10 @@ public class DialogueScreen extends SrScreen {
         int textX = x1 + 12;
         if (portrait != null) {
             ctx.fill(x1 + 8, y1 + 8, x1 + 70, y2 - 8, 0x60000000);
+            boolean label = portrait.isCustomNameVisible();
+            portrait.setCustomNameVisible(false);
             InventoryScreen.drawEntity(ctx, x1 + 8, y1 + 8, x1 + 70, y2 - 8, 36, 0.0625f, mouseX, mouseY, portrait);
+            portrait.setCustomNameVisible(label);
             textX = x1 + 80;
         }
         if (!name.isEmpty()) {

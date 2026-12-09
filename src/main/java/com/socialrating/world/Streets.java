@@ -95,11 +95,13 @@ public final class Streets {
     }
 
     static void trafficLight(Canvas c, int x, int z, Direction face) {
-        c.fill(x, 1, z, x, 3, z, Blocks.ANDESITE_WALL.getDefaultState());
-        c.set(x, 4, z, Blocks.LIME_CONCRETE);
-        c.set(x, 5, z, Blocks.YELLOW_CONCRETE);
-        c.set(x, 6, z, Blocks.RED_CONCRETE);
-        c.set(x, 7, z, Blocks.BLACK_CONCRETE);
+        c.fill(x, 1, z, x, 3, z, Blocks.POLISHED_BLACKSTONE_WALL.getDefaultState());
+        c.fill(x, 4, z, x, 6, z, Blocks.BLACK_CONCRETE.getDefaultState());
+        int lx = x + face.getOffsetX(), lz = z + face.getOffsetZ();
+        c.set(lx, 6, lz, Blocks.RED_STAINED_GLASS.getDefaultState());
+        c.set(lx, 5, lz, Blocks.ORANGE_STAINED_GLASS.getDefaultState());
+        c.set(lx, 4, lz, Blocks.LIME_STAINED_GLASS.getDefaultState());
+        c.set(x, 7, z, Blocks.POLISHED_BLACKSTONE_SLAB.getDefaultState());
     }
 
     // ------------------------------------------------------------------ special cells

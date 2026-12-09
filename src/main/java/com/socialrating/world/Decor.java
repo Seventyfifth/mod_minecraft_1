@@ -61,7 +61,8 @@ public final class Decor {
             tr.put("left_rotation", floats(0, 0, 0, 1));
             tr.put("right_rotation", floats(0, 0, 0, 1));
             tr.put("translation", floats(0, 0, 0));
-            tr.put("scale", floats(scale, scale, scale));
+            float sc = scale * 2.0f;
+            tr.put("scale", floats(sc, sc, sc));
             n.put("transformation", tr);
             e.readNbt(n);
             e.refreshPositionAndAngles(px, py, pz, wf.asRotation(), 0f);

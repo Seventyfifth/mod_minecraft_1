@@ -21,8 +21,8 @@ final class LandmarksCenter {
         A("station.conductor", 32, 2, 66, 90);
         A("station.cashier", 66, 1, 44, 90);
         A("station.tolik", 84, 1, 70, 180);
-        A("station.taxi", 108, 1, 76, 270);
-        A("station.exit", 104, 1, 59, 270);
+        A("station.taxi", 111, 1, 76, 270);
+        A("station.exit", 110, 1, 59, 270);
         A("station.gopnik_spot", 112, 1, 100, 0);
         // maidan (118)
         A("maidan.center", 59, 1, 48, 0);
@@ -111,31 +111,56 @@ final class LandmarksCenter {
         for (int x = 37; x <= 52; x++) c.fill(x, 0, 56, x, 0, 61, S(Blocks.SPRUCE_PLANKS));
         c.fill(37, 1, 56, 49, 1, 61, S(Blocks.AIR));
         Streets.track(c, 38, 56, 61);
-        // station hall
-        BlockState wall = S(Blocks.SMOOTH_SANDSTONE);
+        // station hall: plinth, tall windows, cornice and a dark hipped roof
+        BlockState wall = S(Blocks.SMOOTH_SANDSTONE), trim = S(Blocks.CUT_SANDSTONE), roof = S(Blocks.DEEPSLATE_TILES);
         c.fill(54, 1, 28, 100, 16, 90, wall);
         c.air(55, 1, 29, 99, 15, 89);
         c.fill(55, 0, 29, 99, 0, 89, S(Blocks.POLISHED_GRANITE));
-        for (int z = 31; z < 89; z += 3) {
-            c.fill(54, 4, z, 54, 12, z + 1, S(Blocks.GLASS_PANE));
-            c.fill(100, 4, z, 100, 12, z + 1, S(Blocks.GLASS_PANE));
+        c.walls(54, 1, 28, 100, 2, 90, S(Blocks.POLISHED_GRANITE));
+        for (int z = 31; z < 88; z += 4) {
+            c.fill(54, 4, z, 54, 12, z + 1, S(Blocks.GLASS));
+            c.fill(54, 13, z, 54, 13, z + 1, trim);
         }
-        c.walls(54, 16, 28, 100, 16, 90, S(Blocks.CUT_SANDSTONE));
-        c.fill(54, 17, 28, 100, 17, 90, S(Blocks.SMOOTH_SANDSTONE_SLAB));
-        // central vault with an arched glass front
-        c.fill(70, 17, 40, 84, 24, 78, wall);
-        c.fill(71, 17, 41, 83, 23, 77, S(Blocks.AIR));
-        c.fill(70, 25, 40, 84, 25, 78, S(Blocks.CUT_SANDSTONE_SLAB));
-        c.fill(100, 4, 46, 100, 20, 72, S(Blocks.LIGHT_BLUE_STAINED_GLASS_PANE));
-        c.fill(100, 21, 50, 100, 23, 68, S(Blocks.LIGHT_BLUE_STAINED_GLASS_PANE));
-        for (int z = 46; z <= 72; z += 6) c.fill(100, 1, z, 100, 20, z, S(Blocks.CUT_SANDSTONE));
-        // entrances: west (platforms) and east (city)
-        c.air(54, 1, 56, 54, 4, 61);
-        c.air(100, 1, 55, 100, 4, 62);
-        for (int z = 55; z <= 62; z++) c.set(100, 0, z, S(Blocks.POLISHED_GRANITE));
-        // lights
+        for (int x = 57; x < 98; x += 4) {
+            c.fill(x, 4, 28, x + 1, 12, 28, S(Blocks.GLASS));
+            c.fill(x, 4, 90, x + 1, 12, 90, S(Blocks.GLASS));
+        }
+        for (int z = 30; z < 90; z += 4) { c.fill(54, 3, z, 54, 15, z, trim); c.fill(100, 3, z, 100, 15, z, trim); }
+        c.walls(53, 16, 27, 101, 16, 91, trim);
+        c.walls(53, 17, 27, 101, 17, 91, S(Blocks.SMOOTH_SANDSTONE_SLAB));
+        for (int i = 0; i < 9; i++) c.walls(54 + i, 17 + i, 28 + i, 100 - i, 17 + i, 90 - i, roof);
+        c.fill(63, 25, 37, 91, 25, 81, roof);
+        for (int z = 40; z < 80; z += 8) c.fill(66, 26, z, 88, 26, z, S(Blocks.DEEPSLATE_TILE_SLAB));
+        // grand arched portico facing the city (east)
+        c.fill(100, 1, 44, 106, 24, 74, wall);
+        c.air(100, 1, 45, 105, 23, 73);
+        c.fill(101, 0, 45, 106, 0, 73, S(Blocks.POLISHED_GRANITE));
+        for (int y = 1; y <= 23; y++)
+            for (int z = 45; z <= 73; z++) {
+                double d = Math.hypot(z - 59, Math.max(0, y - 11));
+                if (d <= 12.5 && d > 11.2) c.set(106, y, z, trim);
+                else if (d <= 11.2) c.set(106, y, z, (z - 59) % 4 == 0 || (y - 11) % 5 == 0 ? trim : S(Blocks.LIGHT_BLUE_STAINED_GLASS));
+            }
+        c.air(106, 1, 56, 106, 5, 62);
+        c.air(100, 1, 46, 100, 20, 72);
+        for (int z : new int[]{44, 74}) {
+            c.fill(101, 1, z - (z == 44 ? 0 : 3), 106, 30, z + (z == 44 ? 3 : 0), wall);
+            c.fill(101, 31, z - (z == 44 ? 0 : 3), 106, 31, z + (z == 44 ? 3 : 0), trim);
+            c.blob(103, 33, z + (z == 44 ? 1 : -1), 2.2, 2.5, 2.2, S(Blocks.GOLD_BLOCK));
+            c.fill(103, 36, z + (z == 44 ? 1 : -1), 103, 38, z + (z == 44 ? 1 : -1), S(Blocks.GOLD_BLOCK));
+            for (int y = 6; y < 30; y += 6) c.set(106, y, z + (z == 44 ? 1 : -1), S(Blocks.GLASS));
+        }
+        c.fill(100, 24, 47, 106, 29, 71, wall);
+        c.fill(100, 30, 47, 106, 30, 71, trim);
+        // clock on the attic
+        c.fill(107, 25, 57, 107, 29, 61, S(Blocks.WHITE_CONCRETE));
+        c.fill(107, 27, 59, 107, 29, 59, S(Blocks.BLACK_CONCRETE));
+        c.fill(107, 27, 59, 107, 27, 61, S(Blocks.BLACK_CONCRETE));
+        Decor.flag(c, 103, 31, 59, 8);
+        // interior lights
         for (int x = 60; x < 98; x += 6) for (int z = 34; z < 88; z += 6) c.set(x, 15, z, S(Blocks.SEA_LANTERN));
-        for (int z = 46; z < 74; z += 6) c.set(77, 22, z, S(Blocks.LANTERN).with(LanternBlock.HANGING, true));
+        for (int z = 48; z < 72; z += 6) c.set(103, 22, z, S(Blocks.LANTERN).with(LanternBlock.HANGING, true));
+        c.air(54, 1, 56, 54, 4, 61);
         // ticket office (каса)
         c.fill(60, 1, 40, 72, 4, 40, S(Blocks.DARK_OAK_PLANKS));
         c.fill(61, 2, 40, 71, 3, 40, S(Blocks.GLASS_PANE));
@@ -144,27 +169,21 @@ final class LandmarksCenter {
         // waiting benches
         for (int x = 62; x < 96; x += 6) for (int z = 64; z < 86; z += 5) Decor.bench(c, x, 1, z, Direction.NORTH);
         // departure board
-        Decor.sign(c, 77, 12, 89, Direction.NORTH, "ВІДПРАВЛЕННЯ\nЛЬВІВ ... 07:40 ... ЗАТРИМКА\nОДЕСА ... 09:15 ... ВЧАСНО\nХАРКІВ ... 11:02 ... ВЧАСНО\nПЕРЕМИШЛЬ ... 13:37 ... ВЧАСНО", 0xFFD34E, 0.7f, 0xF0101820);
-        // facade signs + clock tower
-        Decor.sign(c, 100, 18, 59, Direction.EAST, "ВОКЗАЛ", 0xFFFFFF, 3.0f, 0x00000000);
-        Decor.sign(c, 100, 26, 59, Direction.EAST, "КИЇВ", 0xFFD34E, 2.0f, 0x00000000);
-        c.fill(74, 25, 55, 80, 33, 63, wall);
-        c.fill(75, 34, 56, 79, 34, 62, S(Blocks.CUT_SANDSTONE));
-        c.fill(76, 35, 57, 78, 39, 61, S(Blocks.GOLD_BLOCK));
-        c.fill(77, 40, 59, 77, 44, 59, S(Blocks.LIGHTNING_ROD));
-        Decor.flag(c, 80, 35, 59, 8);
+        Decor.sign(c, 77, 10, 89, Direction.NORTH, "ВІДПРАВЛЕННЯ\nЛЬВІВ ... 07:40 ... ЗАТРИМКА\nОДЕСА ... 09:15 ... ВЧАСНО\nХАРКІВ ... 11:02 ... ВЧАСНО\nПЕРЕМИШЛЬ ... 13:37 ... ВЧАСНО", 0xFFD34E, 0.6f, 0xF0101820);
+        // facade signs
+        Decor.sign(c, 106, 17, 59, Direction.EAST, "ВОКЗАЛ", 0xFFFFFF, 2.0f, 0x00000000);
+        Decor.sign(c, 106, 30, 59, Direction.EAST, "КИЇВ-ПАСАЖИРСЬКИЙ", 0xFFD34E, 1.4f, 0x00000000);
         // station square with fountain, taxis, marshrutkas
-        Decor.fountain(c, 110, 0, 40, 4);
-        Decor.fountain(c, 110, 0, 80, 4);
-        Decor.car(c, 104, 1, 70, true);
-        Decor.car(c, 107, 1, 72, true);
-        c.fill(104, 1, 74, 108, 1, 74, S(Blocks.YELLOW_CARPET));
-        Decor.sign(c, 108, 3, 76, Direction.EAST, "ТАКСІ", 0x111111, 0.7f, 0xF0FFD34E);
+        Decor.fountain(c, 112, 0, 36, 4);
+        Decor.fountain(c, 112, 0, 84, 4);
+        Decor.car(c, 110, 1, 68, true);
+        Decor.car(c, 113, 1, 70, true);
+        Decor.sign(c, 115, 3, 74, Direction.EAST, "ТАКСІ", 0x111111, 0.7f, 0xF0FFD34E);
         Decor.marshrutka(c, 112, 1, 92);
         Decor.busStop(c, 104, 1, 98);
         Decor.kiosk(c, 104, 1, 20, Direction.EAST, "ПИРІЖКИ", S(Blocks.ORANGE_CONCRETE));
         Decor.kiosk(c, 110, 1, 20, Direction.EAST, "SIM-КАРТИ", S(Blocks.RED_CONCRETE));
-        for (int z = 4; z < N; z += 16) Streets.lamp(c, 102, z, Direction.EAST);
+        for (int z = 4; z < N; z += 16) Streets.lamp(c, 109, z, Direction.EAST);
         Nature.tree(c, 112, 1, 8, Nature.TreeKind.CHESTNUT);
         Nature.tree(c, 112, 1, 112, Nature.TreeKind.CHESTNUT);
     }
@@ -207,9 +226,11 @@ final class LandmarksCenter {
         c.fill(44, 3, 112, 74, 14, 112, S(Blocks.BLACK_CONCRETE));
         c.fill(46, 5, 111, 72, 13, 111, S(Blocks.BLUE_CONCRETE));
         c.fill(46, 5, 111, 72, 8, 111, S(Blocks.YELLOW_CONCRETE));
-        for (int x = 44; x <= 74; x += 10) c.fill(x, 3, 98, x, 14, 98, S(Blocks.IRON_BARS));
-        c.fill(44, 15, 98, 74, 15, 112, S(Blocks.IRON_BARS));
-        for (int x = 46; x <= 72; x += 4) c.set(x, 14, 100, S(Blocks.SHROOMLIGHT));
+        for (int x = 44; x <= 74; x += 10) c.fill(x, 3, 98, x, 14, 98, S(Blocks.POLISHED_BLACKSTONE_WALL));
+        c.walls(44, 15, 98, 74, 15, 112, S(Blocks.BLACK_CONCRETE));
+        for (int x = 50; x < 74; x += 6) c.fill(x, 15, 98, x, 15, 112, S(Blocks.BLACK_CONCRETE));
+        for (int x = 46; x <= 72; x += 4) { c.set(x, 14, 99, S(Blocks.CHAIN)); c.set(x, 13, 99, S(Blocks.SHROOMLIGHT)); }
+        for (int x : new int[]{41, 76}) { c.fill(x, 1, 100, x + 1, 9, 102, S(Blocks.BLACK_CONCRETE)); c.fill(x, 3, 100, x + 1, 8, 100, S(Blocks.GRAY_CONCRETE)); }
         for (int i = 0; i < 3; i++) c.fill(54 + i, 1 + i, 97 - i, 64 - i, 1 + i, 97 - i, S(Blocks.POLISHED_BLACKSTONE_STAIRS).with(StairsBlock.FACING, Direction.SOUTH));
         Decor.sign(c, 59, 10, 111, Direction.NORTH, "МАЙДАН НЕЗАЛЕЖНОСТІ", 0xFFFFFF, 2.0f, 0x00000000);
         // hotel "Україна" on the north side
@@ -252,11 +273,10 @@ final class LandmarksCenter {
         plaza(c, 54);
         BlockState wall = S(Blocks.WHITE_CONCRETE), green = S(Blocks.LIME_CONCRETE), glass = S(Blocks.GREEN_STAINED_GLASS);
         hall(c, 6, 8, 47, 48, 8, wall, glass, S(Blocks.POLISHED_DIORITE));
-        c.fill(6, 9, 8, 47, 30, 30, wall);
-        for (int f = 0; f < 5; f++) for (int x = 8; x < 46; x += 3) c.fill(x, 10 + f * 4, 8, x + 1, 12 + f * 4, 8, glass);
-        c.fill(6, 8, 8, 47, 8, 8, green);
-        c.fill(6, 31, 8, 47, 31, 30, green);
-        Decor.sign(c, 26, 26, 8, Direction.NORTH, "ПриватБанк", 0xFFFFFF, 3.0f, 0x00000000);
+        Buildings.glassBox(c, 6, 8, 47, 30, 8, 6, glass, wall);
+        c.walls(6, 8, 8, 47, 8, 30, green);
+        c.walls(6, 33, 8, 47, 33, 30, green);
+        Decor.sign(c, 26, 28, 8, Direction.NORTH, "ПриватБанк", 0xFFFFFF, 2.0f, 0xE02E8B57);
         c.air(24, 1, 8, 29, 4, 8);
         Decor.door(c, 26, 1, 8, Blocks.IRON_DOOR, Direction.NORTH);
         Decor.door(c, 27, 1, 8, Blocks.IRON_DOOR, Direction.NORTH);

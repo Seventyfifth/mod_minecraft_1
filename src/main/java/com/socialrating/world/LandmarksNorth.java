@@ -229,6 +229,33 @@ final class LandmarksNorth {
             c.air(x1 + 2, 1, 13, x1 + 6, 2, 13);
             c.set(x1 + 4, 3, 10, S(Blocks.SEA_LANTERN));
         }
+        // covered market hall with more stalls
+        c.fill(6, 1, 70, 58, 9, 112, S(Blocks.LIGHT_GRAY_CONCRETE));
+        c.air(7, 1, 71, 57, 8, 111);
+        c.fill(7, 9, 71, 57, 9, 111, S(Blocks.GLASS));
+        for (int x = 6; x <= 58; x += 6) c.fill(x, 9, 70, x, 9, 112, S(Blocks.GRAY_CONCRETE));
+        c.air(28, 1, 70, 36, 5, 70);
+        Decor.sign(c, 32, 7, 70, Direction.NORTH, "КРИТИЙ РИНОК", 0xFFFFFF, 1.0f, 0xE0C0392B);
+        for (int row = 0; row < 5; row++) {
+            int z = 76 + row * 8;
+            for (int x = 10; x < 54; x += 6) {
+                BlockState a2 = awn[(x / 6 + row) % awn.length];
+                c.fill(x, 1, z, x + 3, 1, z + 1, S(Blocks.SPRUCE_PLANKS));
+                c.fill(x, 2, z, x + 3, 2, z + 1, goods[(x + row * 2) % goods.length]);
+                c.fill(x, 4, z, x + 3, 4, z + 1, a2);
+                c.fill(x, 1, z, x, 3, z, S(Blocks.IRON_BARS));
+            }
+        }
+        for (int x = 12; x < 56; x += 8) for (int z = 74; z < 112; z += 10) c.set(x, 8, z, S(Blocks.SEA_LANTERN));
+        // extra outdoor stalls between the rows and the containers
+        for (int z = 14; z < 60; z += 12) for (int x = 70; x < 112; x += 9) {
+            c.fill(x, 1, z + 10, x + 5, 1, z + 11, S(Blocks.SPRUCE_PLANKS));
+            c.fill(x, 4, z + 9, x + 5, 4, z + 12, awn[(x + z) % awn.length]);
+            c.fill(x, 1, z + 9, x, 3, z + 9, S(Blocks.IRON_BARS));
+            c.fill(x + 5, 1, z + 9, x + 5, 3, z + 9, S(Blocks.IRON_BARS));
+            c.fill(x + 1, 2, z + 10, x + 4, 2, z + 10, goods[(x * 7 + z) % goods.length]);
+        }
+        for (int x = 4; x < 118; x += 16) Nature.tree(c, x, 1, 66, Nature.TreeKind.POPLAR);
         // marshrutka depot (arena)
         c.walls(66, 1, 66, 116, 2, 116, S(Blocks.IRON_BARS));
         c.air(76, 1, 66, 84, 2, 66);

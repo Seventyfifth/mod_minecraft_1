@@ -179,25 +179,33 @@ final class LandmarksSouth {
         c.fill(15, 0, 23, 39, 0, 47, S(Blocks.POLISHED_GRANITE));
         Decor.sign(c, 27, 7, 22, Direction.NORTH, "МУЗЕЙ ІСТОРІЇ УКРАЇНИ", 0xFFFFFF, 0.9f, 0x00000000);
         for (int x = 18; x < 38; x += 5) c.set(x, 11, 35, S(Blocks.SEA_LANTERN));
-        // the statue: dress (tapering), torso, head
-        for (int y = 13; y <= 40; y++) {
-            double r = 7.0 - (y - 13) * 0.12;
-            c.disk(27, y, 35, r, r * 0.8, steel);
+        // the statue (faces the plaza, local north): flowing dress, torso, head with hair bun,
+        // right arm raised with the sword, left arm holding the shield with the trident in front
+        for (int y = 13; y <= 38; y++) {
+            double t = (y - 13) / 25.0;
+            double rx = 9.0 - t * 5.2, rz = 7.0 - t * 3.8;
+            c.disk(27, y, 36, rx, rz, steel);
+            if (y % 5 == 0) c.disk(27, y, 36, rx, rz, steel2);
         }
-        for (int y = 41; y <= 52; y++) c.disk(27, y, 35, 3.6, 2.8, steel);
-        c.blob(27, 55, 35, 2.2, 2.6, 2.2, steel);
-        // raised right arm with the sword
-        for (int i = 0; i < 10; i++) c.blob(30 + i / 3, 50 + i, 35, 1.2, 1.2, 1.2, steel);
-        c.fill(33, 60, 35, 33, 82, 35, steel2);
-        c.fill(32, 61, 35, 34, 61, 35, steel2);
-        c.fill(33, 83, 35, 33, 84, 35, S(Blocks.LIGHTNING_ROD));
-        // left arm with the shield bearing the trident
-        for (int i = 0; i < 6; i++) c.blob(23 - i / 2, 49 - i / 2, 35, 1.2, 1.2, 1.2, steel);
-        for (int dy = -6; dy <= 6; dy++)
-            for (int dz = -6; dz <= 6; dz++)
-                if (dy * dy + dz * dz <= 36) c.set(18, 46 + dy, 35 + dz, steel2);
-        int[][] trident = {{0, 3}, {0, 2}, {0, 1}, {0, 0}, {0, -1}, {0, -2}, {-1, -2}, {1, -2}, {-2, -1}, {2, -1}, {-2, 0}, {2, 0}, {-2, 1}, {2, 1}, {-1, 3}, {1, 3}, {0, 4}};
-        for (int[] t : trident) c.set(17, 46 + t[1], 35 + t[0], S(Blocks.YELLOW_CONCRETE));
+        for (int y = 39; y <= 50; y++) c.disk(27, y, 36, 3.8 - (y - 39) * 0.08, 2.6, steel);
+        c.disk(27, 47, 36, 4.6, 2.8, steel);
+        c.fill(26, 51, 35, 28, 52, 37, steel);
+        c.blob(27, 55, 36, 2.4, 2.8, 2.4, steel);
+        c.blob(27, 56, 38, 1.4, 1.4, 1.2, steel2);
+        // right arm (east, +x) raised, sword pointing to the sky
+        for (int i = 0; i <= 12; i++) c.blob(31 + i / 3, 48 + i, 36, 1.3, 1.3, 1.3, steel);
+        c.fill(34, 60, 36, 34, 61, 36, steel2);
+        c.fill(32, 61, 36, 36, 61, 36, steel2);
+        c.fill(34, 62, 36, 34, 86, 36, steel2);
+        c.fill(34, 87, 36, 34, 89, 36, S(Blocks.LIGHTNING_ROD));
+        // left arm (west, -x) forward-down, shield facing the plaza
+        for (int i = 0; i <= 6; i++) c.blob(23 - i / 2, 47 - i / 2, 35 - i / 2, 1.3, 1.3, 1.3, steel);
+        for (int dx = -7; dx <= 7; dx++)
+            for (int dy = -8; dy <= 8; dy++)
+                if (dx * dx / 49.0 + dy * dy / 64.0 <= 1.0) { c.set(19 + dx, 44 + dy, 31, steel2); c.set(19 + dx, 44 + dy, 32, steel); }
+        int[][] trident = {{0, 4}, {0, 3}, {0, 2}, {0, 1}, {0, 0}, {0, -1}, {0, -2}, {0, -3}, {-1, -3}, {1, -3}, {-2, -2}, {2, -2},
+                {-3, -1}, {3, -1}, {-3, 0}, {3, 0}, {-3, 1}, {3, 1}, {-3, 2}, {3, 2}, {-2, 3}, {2, 3}, {-1, 5}, {1, 5}, {0, 6}};
+        for (int[] t : trident) c.set(19 + t[0], 44 + t[1], 30, S(Blocks.YELLOW_CONCRETE));
         // anti-air positions on the plaza for the final battle
         for (int x : new int[]{8, 46}) {
             c.fill(x - 2, 1, 6, x + 2, 1, 10, S(Blocks.MUD_BRICKS));
