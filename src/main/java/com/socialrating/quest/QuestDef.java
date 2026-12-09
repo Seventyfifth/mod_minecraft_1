@@ -50,7 +50,7 @@ public final class QuestDef {
         public int amount = 0;
     }
 
-    static QuestDef parse(String id, JsonObject o) {
+    public static QuestDef parse(String id, JsonObject o) {
         QuestDef q = new QuestDef();
         q.id = id;
         q.title = str(o, "title", id);

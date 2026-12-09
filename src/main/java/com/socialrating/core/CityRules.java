@@ -87,7 +87,7 @@ public final class CityRules {
         r.get(GameRules.DO_TRADER_SPAWNING).set(false, server);
         r.get(GameRules.KEEP_INVENTORY).set(true, server);
         r.get(GameRules.DO_FIRE_TICK).set(false, server);
-        r.get(GameRules.MOB_GRIEFING).set(false, server);
+        r.get(GameRules.DO_MOB_GRIEFING).set(false, server);
         CityState cs = CityState.get(server);
         if (!cs.spawnInitialised) {
             BlockPos spawn = Landmarks.anchor("station.spawn");
