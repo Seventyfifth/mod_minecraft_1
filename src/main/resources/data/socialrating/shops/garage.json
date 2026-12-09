@@ -1,0 +1,14 @@
+{
+ "title": "СТО «У Михалича»",
+ "buy": [
+  {
+   "item": "socialrating:zhiguli_keys",
+   "price": 900
+  },
+  {
+   "item": "socialrating:first_aid",
+   "price": 110
+  }
+ ],
+ "sell": []
+}

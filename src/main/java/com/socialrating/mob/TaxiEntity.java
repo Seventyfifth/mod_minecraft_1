@@ -31,13 +31,50 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * Yellow "Ланос" taxi. The driver steers by looking where to go (W/S – gas/reverse),
- * a friend can sit next to them, taxi passengers take the back seat.
+ * City car with variants: taxi "Ланос", police, ambulance, Nova Poshta van, the IT guy's black car and a personal "Жигулі".
+ * The driver steers by looking where to go (W/S – gas/reverse), a friend can sit next to them,
+ * NPC passengers (taxi clients) take the back seat.
  */
 public class TaxiEntity extends PathAwareEntity {
+    public static final String[] VARIANTS = {"taxi", "police", "ambulance", "post", "black", "zhiguli"};
+    private static final net.minecraft.entity.data.TrackedData<String> VARIANT =
+            net.minecraft.entity.data.DataTracker.registerData(TaxiEntity.class, net.minecraft.entity.data.TrackedDataHandlerRegistry.STRING);
+
+    private static final net.minecraft.entity.data.TrackedData<Boolean> SIREN =
+            net.minecraft.entity.data.DataTracker.registerData(TaxiEntity.class, net.minecraft.entity.data.TrackedDataHandlerRegistry.BOOLEAN);
+
     @Nullable
     private UUID owner;
     private int driveTicks = 0;
+
+    @Override
+    protected void initDataTracker(net.minecraft.entity.data.DataTracker.Builder builder) {
+        super.initDataTracker(builder);
+        builder.add(VARIANT, "taxi");
+        builder.add(SIREN, false);
+    }
+
+    public String variant() { return dataTracker.get(VARIANT); }
+
+    public void setVariant(String v) { dataTracker.set(VARIANT, v); }
+
+    public static String title(String v) {
+        return switch (v) {
+            case "police" -> "Поліцейський «Пріус»";
+            case "ambulance" -> "Швидка допомога";
+            case "post" -> "Бус «Нової Пошти»";
+            case "black" -> "Чорний «Бумер»";
+            case "zhiguli" -> "«Жигулі» 2107";
+            default -> "Таксі «Ланос»";
+        };
+    }
+
+    /** Police and ambulance can toggle the siren (right-click the car with their keys while driving). */
+    public boolean hasSiren() { return variant().equals("police") || variant().equals("ambulance"); }
+
+    public void toggleSiren() { dataTracker.set(SIREN, !sirenOn() && hasSiren()); }
+
+    public boolean sirenOn() { return dataTracker.get(SIREN); }
 
     public TaxiEntity(EntityType<? extends PathAwareEntity> type, World world) {
         super(type, world);
@@ -71,7 +108,7 @@ public class TaxiEntity extends PathAwareEntity {
     public boolean damage(DamageSource source, float amount) {
         if (source.getAttacker() instanceof PlayerEntity p && p.isSneaking() && !hasPassengers() && (owner == null || ownedBy(p))) {
             if (!getWorld().isClient) {
-                p.sendMessage(Text.literal("§eТаксі поставлено в гараж. Ключі у тебе — ПКМ по дорозі, щоб викликати знову."), true);
+                p.sendMessage(Text.literal("§eМашину поставлено в гараж. Ключі у тебе — ПКМ по дорозі, щоб викликати знову."), true);
                 discard();
             }
             return true;
@@ -121,7 +158,10 @@ public class TaxiEntity extends PathAwareEntity {
             bodyYaw = getYaw();
             headYaw = bodyYaw;
             if (isLogicalSideForUpdatingMovement()) {
-                setMovementSpeed((float) getAttributeValue(EntityAttributes.GENERIC_MOVEMENT_SPEED));
+                float speed = (float) getAttributeValue(EntityAttributes.GENERIC_MOVEMENT_SPEED);
+                if (variant().equals("zhiguli")) speed *= 0.85f;
+                if (sirenOn()) speed *= 1.12f;
+                setMovementSpeed(speed);
                 super.travel(new Vec3d(0, input.y, fwd));
             } else setVelocity(Vec3d.ZERO);
             if (!getWorld().isClient && Math.abs(fwd) > 0.05f) {
@@ -131,6 +171,8 @@ public class TaxiEntity extends PathAwareEntity {
                     sw.spawnParticles(ParticleTypes.SMOKE, getX() + back.x, getY() + 0.3, getZ() + back.z, 1, 0.05, 0.02, 0.05, 0.01);
                 }
                 if (driveTicks % 50 == 0) getWorld().playSound(null, getBlockPos(), SoundEvents.ENTITY_MINECART_RIDING, SoundCategory.NEUTRAL, 0.25f, 0.6f);
+                if (sirenOn() && driveTicks % 16 == 0)
+                    getWorld().playSound(null, getBlockPos(), SoundEvents.BLOCK_NOTE_BLOCK_BIT.value(), SoundCategory.NEUTRAL, 0.9f, driveTicks % 32 == 0 ? 1.6f : 1.2f);
                 if (driveTicks % 1200 == 0 && rider instanceof ServerPlayerEntity sp) Econ.addRating(sp, 2, "Водій без ДТП");
             }
             return;
@@ -151,11 +193,13 @@ public class TaxiEntity extends PathAwareEntity {
     public void writeCustomDataToNbt(NbtCompound nbt) {
         super.writeCustomDataToNbt(nbt);
         if (owner != null) nbt.putUuid("Owner", owner);
+        nbt.putString("Variant", variant());
     }
 
     @Override
     public void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
         if (nbt.containsUuid("Owner")) owner = nbt.getUuid("Owner");
+        if (nbt.contains("Variant")) setVariant(nbt.getString("Variant"));
     }
 }

@@ -16,7 +16,7 @@ final class LandmarksNorth {
         A("black_market.hacker", 12, 1, 26, 90);
         A("radio.dj", 27, 1, 32, 180);
         A("beach.fisher", 44, 1, 26, 270);
-        A("beach.lifeguard", 22, 1, 18, 270);
+        A("beach.lifeguard", 20, 1, 17, 270);
         A("collectors.clerk", 27, 1, 22, 180);
         A("collectors.arena", 27, 1, 42, 180);
         A("collectors.arena_entry", 27, 1, 33, 0);

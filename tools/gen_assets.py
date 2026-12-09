@@ -154,69 +154,83 @@ def entities():
     taxi_texture()
 
 def taxi_texture():
-    """256x128 UV for Models.TaxiModel (yellow Lanos with a checker stripe)."""
+    for args in (("taxi", "#F2C200", "#C89A00", "checker", ("#FFE680", "#1A1A1A")),
+                 ("police", "#F0F2F4", "#B8C0C8", "#1E5AA8", ("#2060FF", "#FF2020")),
+                 ("police_b", "#F0F2F4", "#B8C0C8", "#1E5AA8", ("#FF2020", "#2060FF")),
+                 ("ambulance", "#F4F4F0", "#C0C0B8", "#D02020", ("#FF2020", "#2060FF")),
+                 ("ambulance_b", "#F4F4F0", "#C0C0B8", "#D02020", ("#2060FF", "#FF2020")),
+                 ("post", "#D8202A", "#9A1018", "#F4F4F4", None),
+                 ("black", "#1C1C22", "#0C0C10", "#9AA0A8", None),
+                 ("zhiguli", "#7A1E2A", "#561018", "#C0C4C8", None)):
+        car_texture(*args)
+
+def car_texture(name, body, dark, stripe, sign):
+    """256x128 UV for Models.TaxiModel."""
     img = Image.new("RGBA", (256, 128), (0, 0, 0, 0))
     dr = ImageDraw.Draw(img)
-    Y, Yd, K, W, G = "#F2C200", "#C89A00", "#1A1A1A", "#F4F4F4", "#2C4A6A"
+    K, W, G, GL = "#1A1A1A", "#F4F4F4", "#2C4A6A", "#6A8AAA"
     def rect(x, y, w, h, c):
         if w > 0 and h > 0: dr.rectangle([x, y, x + w - 1, y + h - 1], fill=(*hexc(c), 255))
     # body 22x8x44 at (0,0)
     w, h, d = 22, 8, 44
-    box_net(img, 0, 0, w, h, d, Y, Y, bottom=K)
-    for side_u in (0, d + w):                      # left / right sides (d x h)
-        for i in range(0, d, 2):                   # checker stripe
-            rect(side_u + i, d + 1, 1, 1, K if (i // 2) % 2 == 0 else W)
-            rect(side_u + i + 1, d + 1, 1, 1, W if (i // 2) % 2 == 0 else K)
-            rect(side_u + i, d + 2, 1, 1, W if (i // 2) % 2 == 0 else K)
-            rect(side_u + i + 1, d + 2, 1, 1, K if (i // 2) % 2 == 0 else W)
-        rect(side_u, d + h - 1, d, 1, Yd)
-        for x in (12, 26):                         # door seams + handles
-            rect(side_u + x, d + 3, 1, 4, Yd)
-            rect(side_u + x + 3, d + 4, 2, 1, K)
-    # front (w x h): grille + headlights
-    rect(d, d, w, h, Y)
+    box_net(img, 0, 0, w, h, d, body, body, bottom=K)
+    for side_u in (0, d + w):
+        if stripe == "checker":
+            for i in range(0, d, 2):
+                a, b = (K, W) if (i // 2) % 2 == 0 else (W, K)
+                rect(side_u + i, d + 1, 1, 1, a); rect(side_u + i + 1, d + 1, 1, 1, b)
+                rect(side_u + i, d + 2, 1, 1, b); rect(side_u + i + 1, d + 2, 1, 1, a)
+        else:
+            rect(side_u, d + 2, d, 2, stripe)
+        if name == "ambulance" or name == "ambulance_b":
+            rect(side_u + 19, d + 1, 6, 2, "#D02020"); rect(side_u + 21, d, 2, 6, "#D02020")
+        rect(side_u, d + h - 1, d, 1, dark)
+        for x in (12, 26):
+            rect(side_u + x, d + 4, 1, 3, dark)
+            rect(side_u + x + 3, d + 5, 2, 1, K)
+    rect(d, d, w, h, body)
     rect(d + 6, d + 3, 10, 3, K)
-    rect(d + 1, d + 2, 4, 2, W)
-    rect(d + w - 5, d + 2, 4, 2, W)
-    rect(d + 1, d + 6, w - 2, 1, Yd)
-    # back (w x h): tail lights + plate
+    rect(d + 1, d + 2, 4, 2, W); rect(d + w - 5, d + 2, 4, 2, W)
+    rect(d + 1, d + 6, w - 2, 1, dark)
     bu = 2 * d + w
-    rect(bu + 1, d + 2, 4, 2, "#D02020")
-    rect(bu + w - 5, d + 2, 4, 2, "#D02020")
+    rect(bu + 1, d + 2, 4, 2, "#D02020"); rect(bu + w - 5, d + 2, 4, 2, "#D02020")
     rect(bu + 8, d + 4, 6, 2, W)
-    # hood stripe on top
-    rect(d + 9, 0, 4, 14, Yd)
+    rect(d + 9, 0, 4, 14, dark)
     # cabin 20x11x24 at (0,56)
     u, v, w, h, d = 0, 56, 20, 11, 24
-    box_net(img, u, v, w, h, d, Y, Y, bottom=K)
-    for su in (u, u + d + w):                      # side windows with pillars
-        rect(su + 2, v + d + 2, 9, 6, G)
-        rect(su + 13, v + d + 2, 9, 6, G)
-        rect(su + 3, v + d + 3, 2, 1, "#6A8AAA")
-        rect(su + 14, v + d + 3, 2, 1, "#6A8AAA")
-    rect(u + d + 1, v + d + 1, w - 2, 8, G)        # windshield (front)
-    rect(u + d + 3, v + d + 2, 3, 1, "#6A8AAA")
-    rect(u + 2 * d + w + 2, v + d + 2, w - 4, 6, G)  # rear window
-    # roof sign 8x2x4 at (96,56)
-    box_net(img, 96, 56, 8, 2, 4, "#FFE680", "#FFE680")
-    for i in range(0, 8, 2):
-        rect(96 + 4 + i, 56 + 4, 1, 1, K)
-        rect(96 + 4 + i + 1, 56 + 5, 1, 1, K)
-        rect(96 + 2 * 4 + 8 + i, 56 + 4, 1, 1, K)
-        rect(96 + 2 * 4 + 8 + i + 1, 56 + 5, 1, 1, K)
-    # bumpers 23x3x1
+    box_net(img, u, v, w, h, d, body, body, bottom=K)
+    for su in (u, u + d + w):
+        rect(su + 2, v + d + 2, 9, 6, G); rect(su + 13, v + d + 2, 9, 6, G)
+        rect(su + 3, v + d + 3, 2, 1, GL); rect(su + 14, v + d + 3, 2, 1, GL)
+    rect(u + d + 1, v + d + 1, w - 2, 8, G)
+    rect(u + d + 3, v + d + 2, 3, 1, GL)
+    rect(u + 2 * d + w + 2, v + d + 2, w - 4, 6, G)
+    if name.startswith("post"):
+        rect(u + d + 4, v + 6, 12, 10, W)     # roof logo square
+    # roof sign / light bar 8x2x4 at (96,56)
+    if sign:
+        a, b = sign
+        if stripe == "checker":
+            box_net(img, 96, 56, 8, 2, 4, a, a)
+            for i in range(0, 8, 2):
+                for off in (4, 2 * 4 + 8):
+                    rect(96 + off + i, 60, 1, 1, b); rect(96 + off + i + 1, 61, 1, 1, b)
+        else:
+            dr.rectangle([96, 56, 96 + 2 * (8 + 4) - 1, 56 + 4 + 2 - 1], fill=(*hexc(a), 255))
+            # second half of every face in the other colour
+            for (fx, fy, fw, fh) in ((100, 56, 8, 4), (108, 56, 8, 4), (96, 60, 4, 2), (100, 60, 8, 2), (108, 60, 4, 2), (112, 60, 8, 2)):
+                rect(fx + fw // 2, fy, fw - fw // 2, fh, b)
+    # bumpers + wheels
     box_net(img, 136, 0, 23, 3, 1, "#3A3A3A", "#3A3A3A")
     box_net(img, 136, 8, 23, 3, 1, "#3A3A3A", "#3A3A3A")
-    # wheels 3x7x7 at (136,16): tyre + hubcap on the side faces
     box_net(img, 136, 16, 3, 7, 7, "#151515", "#151515")
     for su in (136, 136 + 7 + 3):
-        rect(su + 2, 16 + 7 + 2, 3, 3, "#A0A0A0")
-        rect(su + 3, 16 + 7 + 3, 1, 1, "#606060")
-    img.save(os.path.join(ET, "taxi.png"))
+        rect(su + 2, 16 + 7 + 2, 3, 3, "#A0A0A0"); rect(su + 3, 16 + 7 + 3, 1, 1, "#606060")
+    img.save(os.path.join(ET, "car_" + name + ".png"))
 
 # ============================================================ item models
 HANDHELD = {"baseball_bat", "sapper_shovel", "tax_hammer", "golden_knuckles", "rudder_288", "cyber_battery", "jackhammer",
-            "seal_stamp", "president_mace", "cossack_saber", "granny_slipper", "slap_glove", "megaphone"}
+            "seal_stamp", "president_mace", "cossack_saber", "granny_slipper", "slap_glove", "megaphone", "police_baton"}
 
 def item_models():
     md = os.path.join(A, "models/item")
@@ -241,7 +255,7 @@ NAMES = {
     "golden_knuckles": "Золотий кастет", "rudder_288": "Кермо 288-ї", "cyber_battery": "Кібер-батарея", "jackhammer": "Відбійний молоток",
     "seal_stamp": "Печатка «ВІДМОВЛЕНО»", "president_mace": "Гетьманська булава", "cossack_saber": "Козацька шабля", "granny_slipper": "Бабусин тапок",
     "slap_glove": "Лапа ляпаса", "borscht_grenade": "Борщ-граната", "first_aid": "Аптечка", "gold_chain": "Золотий ланцюг", "nokia_3310": "Nokia 3310",
-    "jbl_speaker": "Колонка JBL", "shahed_core": "Серцевина Матки Шахедів", "taxi_keys": "Ключі від таксі «Ланос»",
+    "jbl_speaker": "Колонка JBL", "shahed_core": "Серцевина Матки Шахедів", "taxi_keys": "Ключі від таксі «Ланос»", "police_keys": "Ключі від поліцейського «Пріуса»", "ambulance_keys": "Ключі від швидкої", "post_keys": "Ключі від бусу «Нової Пошти»", "black_keys": "Ключі від чорного «Бумера»", "zhiguli_keys": "Ключі від «Жигулів»", "police_baton": "Гумова кийка",
 }
 SETS = {"atb": "АТБ-Тактікал", "builder": "Будівельника", "vyshyvanka": "Вишиванка", "pixel": "«Піксель» ММ-14", "oligarch": "Олігарха", "cossack": "Кібер-Козака"}
 PIECES = {"helmet": "Шолом", "chestplate": "Куртка", "leggings": "Штани", "boots": "Черевики"}
@@ -249,7 +263,7 @@ PIECES_ALT = {"vyshyvanka": {"helmet": "Віночок", "chestplate": "Виши
               "oligarch": {"helmet": "Корона", "chestplate": "Піджак", "leggings": "Штани", "boots": "Туфлі"}}
 BLOCK_NAMES = {"slot_machine": "Ігровий автомат «777»", "metro_turnstile": "Турнікет метро", "air_defense": "Турель ППО", "atm": "Банкомат ПриватБанку",
                "generator": "Генератор", "vault_door": "Сейф", "boss_gate": "Двері боса", "mailbox": "Поштова скринька"}
-ENT = {"city_npc": "Киянин", "thug": "Хуліган", "boss": "Бос", "shahed": "Шахед-136", "missile": "Ракета", "president_bike": "Велосипед «Слуга Народу»", "taxi": "Таксі «Ланос»"}
+ENT = {"city_npc": "Киянин", "thug": "Хуліган", "boss": "Бос", "shahed": "Шахед-136", "missile": "Ракета", "president_bike": "Велосипед «Слуга Народу»", "taxi": "Автомобіль"}
 
 def lang():
     L = {"generator.socialrating.city": "Місто (Social Rating 3000)", "biome.socialrating.city": "Київ",

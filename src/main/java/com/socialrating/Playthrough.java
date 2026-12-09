@@ -79,6 +79,14 @@ final class Playthrough {
             try {
                 if (fp.hasVehicle()) fp.stopRiding();
                 Jobs.setProfession(fp, job);
+                net.minecraft.item.Item kitItem = switch (job) {
+                    case "courier" -> com.socialrating.item.ModItems.POST_KEYS;
+                    case "taxi" -> com.socialrating.item.ModItems.TAXI_KEYS;
+                    case "police" -> com.socialrating.item.ModItems.POLICE_BATON;
+                    case "medic" -> com.socialrating.item.ModItems.AMBULANCE_KEYS;
+                    default -> com.socialrating.item.ModItems.FLIPPER_ZERO;
+                };
+                if (fp.getInventory().count(kitItem) == 0) { failures++; SocialRatingMod.LOGGER.error("SR_PLAY_FAIL job {} kit missing {}", job, kitItem); }
                 Jobs.takeOrder(fp, "");
                 if (d.orderType.isEmpty()) { failures++; SocialRatingMod.LOGGER.error("SR_PLAY_FAIL job {} gave no order", job); continue; }
                 switch (job) {

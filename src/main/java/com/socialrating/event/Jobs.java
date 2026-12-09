@@ -71,15 +71,34 @@ public final class Jobs {
             "pyzata_hata.cook", "lavra.monk", "motherland.guide", "granny.galya", "garages.mechanic", "beach.lifeguard", "school.teacher",
             "radio.dj", "rynok.lyuda", "mall.guard", "stadium.coach", "tec5.engineer", "police.officer"};
 
-    /** Gives the work tools the profession needs (taxi keys, Flipper) if the player lost them. */
+    /** Gives the work kit of a profession (vehicle keys, weapon, gear) if the player doesn't have it. */
     public static void ensureTools(ServerPlayerEntity p, String prof) {
-        if (prof.equals("taxi") && !p.getInventory().contains(new ItemStack(ModItems.TAXI_KEYS))) {
-            Econ.give(p, new ItemStack(ModItems.TAXI_KEYS));
-            Ui.toast(p, "Таксопарк", "Ключі від «Ланоса» видано. ПКМ ними по дорозі — подати машину.", 0xFFD34E);
+        List<String> got = new ArrayList<>();
+        switch (prof) {
+            case "courier" -> kit(p, got, ModItems.POST_KEYS, 1);
+            case "taxi" -> kit(p, got, ModItems.TAXI_KEYS, 1);
+            case "police" -> {
+                kit(p, got, ModItems.POLICE_KEYS, 1);
+                kit(p, got, ModItems.POLICE_BATON, 1);
+                kit(p, got, ModItems.FIRST_AID, 2);
+            }
+            case "medic" -> {
+                kit(p, got, ModItems.AMBULANCE_KEYS, 1);
+                kit(p, got, ModItems.FIRST_AID, 4);
+            }
+            case "hacker" -> {
+                kit(p, got, ModItems.BLACK_KEYS, 1);
+                kit(p, got, ModItems.FLIPPER_ZERO, 1);
+            }
+            default -> { }
         }
-        if (prof.equals("hacker") && !p.getInventory().contains(new ItemStack(ModItems.FLIPPER_ZERO))) {
-            Econ.give(p, new ItemStack(ModItems.FLIPPER_ZERO));
-        }
+        if (!got.isEmpty()) Ui.toast(p, "Видано на роботі", String.join(", ", got), 0xFFD34E);
+    }
+
+    private static void kit(ServerPlayerEntity p, List<String> got, net.minecraft.item.Item item, int count) {
+        if (p.getInventory().count(item) >= Math.min(count, 1)) return;
+        Econ.give(p, new ItemStack(item, count));
+        got.add(new ItemStack(item).getName().getString() + (count > 1 ? " ×" + count : ""));
     }
 
     private static String randomAnchor(ServerWorld w, BlockPos from, int minDist, int maxDist) {

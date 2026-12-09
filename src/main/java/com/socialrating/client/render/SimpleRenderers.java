@@ -56,14 +56,17 @@ public final class SimpleRenderers {
     }
 
     public static class Taxi extends MobEntityRenderer<com.socialrating.mob.TaxiEntity, Models.TaxiModel> {
-        private static final Identifier TEX = SocialRatingMod.id("textures/entity/taxi.png");
 
         public Taxi(EntityRendererFactory.Context ctx) {
             super(ctx, new Models.TaxiModel(ctx.getPart(Models.TAXI)), 1.1f);
         }
 
         @Override
-        public Identifier getTexture(com.socialrating.mob.TaxiEntity e) { return TEX; }
+        public Identifier getTexture(com.socialrating.mob.TaxiEntity e) {
+            String v = e.variant();
+            if (e.sirenOn() && (e.age / 5) % 2 == 1) v = v + "_b";
+            return SocialRatingMod.id("textures/entity/car_" + v + ".png");
+        }
 
         @Override
         protected boolean hasLabel(com.socialrating.mob.TaxiEntity e) { return false; }

@@ -13,6 +13,7 @@ shop("nova_poshta", "Нова Пошта", [("parcel", 220), ("first_aid", 130)]
 shop("black_market", "Чорний ринок «Тінь»",
      [("flipper_zero", 900), ("fake_passport", 600), ("bribe", 400), ("borscht_grenade", 150), ("baseball_bat", 250), ("granny_slipper", 700)],
      [("gold_chain", 250), ("nokia_3310", 120), ("jbl_speaker", 180), ("suspicious_usb", 300), ("minecraft:paper", 2)])
+shop("garage", "СТО «У Михалича»", [("zhiguli_keys", 900), ("first_aid", 110)])
 shop("rynok", "Троєщинський ринок", [("sunflower_seeds", 10), ("kvas", 20), ("salo", 55), ("sapper_shovel", 300), ("minecraft:string", 15),
                                      ("builder_helmet", 300), ("builder_chestplate", 520), ("builder_leggings", 450), ("builder_boots", 260)],
      [("gold_chain", 220), ("nokia_3310", 110), ("jbl_speaker", 160), ("minecraft:cod", 25)])
@@ -108,7 +109,7 @@ hub("guide", "Музей історії України! Екскурсія, зб
 node("guide", "closed", "Зброярня відкриється, коли місто стане вільним від Синдикату. Такий наказ.", [ch("Чекатиму.")])
 hub("coach", "Біжимо! Ще коло!", [ch("Потренуватися", do=["effect:speed:120:1", "effect:jump_boost:120:0"])])
 hub("granny", "Онучок! Їсти будеш? Будеш. Не сперечайся.", [ch("Буду!", do=["give:socialrating:varenyky", "rating:1"])])
-hub("mechanic", "Михалич слухає. Що зламалось? Все? Так і думав.", [ch("Як справи?", goto="talk")])
+hub("mechanic", "Михалич слухає. Що зламалось? Все? Так і думав.", [ch("Продай машину", do="shop:garage"), ch("Як справи?", goto="talk")])
 node("mechanic", "talk", "Гаражі — це не просто гаражі. Це клуб. Чоловічий. З пивом і карбюратором.", [ch("Зрозумів.")])
 hub("tck_officer", "Документи в порядку?", [ch("Показати бронь", cond="item:socialrating:draft_exemption", goto="ok")])
 node("tck_officer", "ok", "...Все чисто. Вільний.", [ch("Дякую.")])

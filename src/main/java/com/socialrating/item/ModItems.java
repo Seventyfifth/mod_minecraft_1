@@ -261,20 +261,42 @@ public final class ModItems {
         }
     });
 
-    public static final Item TAXI_KEYS = reg("taxi_keys", new Item(s().maxCount(1).rarity(Rarity.UNCOMMON)) {
+    /** Keys that call a car of one variant. Right-click the road to call it; while driving, right-click toggles the siren. */
+    public static class CarKeys extends Item {
+        private final String variant;
+
+        public CarKeys(Settings s, String variant) {
+            super(s);
+            this.variant = variant;
+        }
+
+        @Override
+        public TypedActionResult<ItemStack> use(net.minecraft.world.World world, PlayerEntity user, Hand hand) {
+            if (user.getVehicle() instanceof TaxiEntity car && car.hasSiren()) {
+                if (!world.isClient) {
+                    car.toggleSiren();
+                    user.sendMessage(Text.literal(car.sirenOn() ? "§c§lСИРЕНА УВІМКНЕНА §r§7(+швидкість)" : "§7Сирену вимкнено"), true);
+                }
+                return TypedActionResult.success(user.getStackInHand(hand), world.isClient);
+            }
+            return super.use(world, user, hand);
+        }
+
         @Override
         public ActionResult useOnBlock(ItemUsageContext ctx) {
             if (ctx.getWorld() instanceof ServerWorld sw && ctx.getPlayer() != null) {
                 PlayerEntity pl = ctx.getPlayer();
+                if (pl.hasVehicle()) return ActionResult.PASS;
                 for (TaxiEntity old : sw.getEntitiesByType(ModEntities.TAXI, t -> t.ownedBy(pl) && !t.hasPassengers())) old.discard();
                 TaxiEntity t = ModEntities.TAXI.create(sw);
                 if (t != null) {
                     Vec3d p = ctx.getHitPos();
                     t.refreshPositionAndAngles(p.x, p.y + 0.1, p.z, ctx.getPlayerYaw(), 0);
                     t.setOwner(pl.getUuid());
+                    t.setVariant(variant);
                     sw.spawnEntity(t);
                     sw.playSound(null, t.getBlockPos(), SoundEvents.BLOCK_IRON_DOOR_OPEN, SoundCategory.NEUTRAL, 0.8f, 1.2f);
-                    pl.sendMessage(Text.literal("§eТаксі подано! ПКМ по машині — сісти. Дивись куди їхати, W — газ, S — назад, Shift — вийти."), true);
+                    pl.sendMessage(Text.literal("§e" + TaxiEntity.title(variant) + " подано! ПКМ по машині — сісти. Кермуй поглядом, W — газ, S — назад, Shift — вийти."), true);
                 }
             }
             return ActionResult.success(ctx.getWorld().isClient);
@@ -282,10 +304,20 @@ public final class ModItems {
 
         @Override
         public void appendTooltip(ItemStack stack, TooltipContext context, List<Text> tooltip, TooltipType type) {
-            for (String l : "Ключі від таксі «Ланос».\nПКМ по землі — подати машину (стара зникне).\nShift+удар по порожній машині — прибрати.".split("\n"))
-                tooltip.add(Text.literal(l).formatted(Formatting.GRAY));
+            tooltip.add(Text.literal(TaxiEntity.title(variant)).formatted(Formatting.YELLOW));
+            tooltip.add(Text.literal("ПКМ по землі — подати машину (стара зникне).").formatted(Formatting.GRAY));
+            tooltip.add(Text.literal("Shift+удар по порожній машині — прибрати.").formatted(Formatting.GRAY));
+            if (variant.equals("police") || variant.equals("ambulance"))
+                tooltip.add(Text.literal("За кермом: ПКМ ключами — сирена.").formatted(Formatting.GRAY));
         }
-    });
+    }
+
+    public static final Item TAXI_KEYS = reg("taxi_keys", new CarKeys(s().maxCount(1).rarity(Rarity.UNCOMMON), "taxi"));
+    public static final Item POLICE_KEYS = reg("police_keys", new CarKeys(s().maxCount(1).rarity(Rarity.UNCOMMON), "police"));
+    public static final Item AMBULANCE_KEYS = reg("ambulance_keys", new CarKeys(s().maxCount(1).rarity(Rarity.UNCOMMON), "ambulance"));
+    public static final Item POST_KEYS = reg("post_keys", new CarKeys(s().maxCount(1).rarity(Rarity.UNCOMMON), "post"));
+    public static final Item BLACK_KEYS = reg("black_keys", new CarKeys(s().maxCount(1).rarity(Rarity.RARE), "black"));
+    public static final Item ZHIGULI_KEYS = reg("zhiguli_keys", new CarKeys(s().maxCount(1).rarity(Rarity.COMMON), "zhiguli"));
 
     // ================================================================== food & drinks
 
@@ -304,6 +336,8 @@ public final class ModItems {
 
     // ================================================================== weapons & combat items
 
+    public static final Item POLICE_BATON = reg("police_baton", new Weapon(ToolMaterials.IRON, 3, -2.2f, s(), "Гумова кийка патрульного. Приголомшує хуліганів.",
+            (t, a) -> t.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 40, 2))));
     public static final Item BASEBALL_BAT = reg("baseball_bat", new Weapon(ToolMaterials.WOOD, 4, -2.6f, s(), "Бита. Для «спорту».", (t, a) -> t.takeKnockback(0.8, a.getX() - t.getX(), a.getZ() - t.getZ())));
     public static final Item SAPPER_SHOVEL = reg("sapper_shovel", new Weapon(ToolMaterials.IRON, 4, -2.5f, s(), "Саперна лопатка. Копати окопи й не тільки.", null));
     public static final Item TAX_HAMMER = reg("tax_hammer", new Weapon(ToolMaterials.DIAMOND, 6, -3.0f, s().rarity(Rarity.RARE), "Трофей: Голова Податкової.\nУдар знімає ворогу «податок» — сповільнення.", (t, a) -> t.addStatusEffect(fx(StatusEffects.SLOWNESS, 3, 2))));

@@ -41,7 +41,7 @@ final class LandmarksCenter {
         A("ashot.ashot", 27, 1, 24, 180);
         A("ashot.table", 20, 1, 12, 180);
         A("police.officer", 27, 1, 22, 180);
-        A("police.captain", 40, 1, 36, 180);
+        A("police.captain", 40, 1, 37, 180);
         A("police.cell", 12, 1, 40, 0);
         A("atb.cashier", 16, 1, 20, 180);
         A("atb.guard", 36, 1, 14, 180);
@@ -55,7 +55,7 @@ final class LandmarksCenter {
         A("casino.bouncer", 30, 1, 8, 180);
         A("casino.arena", 27, -11, 40, 180);
         A("casino.arena_entry", 39, -11, 28, 0);
-        A("hospital.doctor", 20, 1, 26, 180);
+        A("hospital.doctor", 21, 1, 24, 180);
         A("hospital.vlk", 36, 1, 26, 180);
         A("pyzata_hata.cook", 27, 1, 30, 180);
         for (String m : new String[]{"metro_vokzalna", "metro_khreshchatyk", "metro_pecherska", "metro_kontraktova", "metro_obolon", "metro_livoberezhna"}) {
@@ -404,7 +404,7 @@ final class LandmarksCenter {
             c.air(x1 + 1, 1, 35, x1 + 3, 3, 44);
             c.fill(x1 + 1, 1, 44, x1 + 3, 1, 44, S(Blocks.SPRUCE_SLAB));
         }
-        c.fill(36, 1, 34, 44, 1, 38, S(Blocks.DARK_OAK_PLANKS));
+        c.fill(36, 1, 35, 44, 1, 36, S(Blocks.DARK_OAK_PLANKS));   // captain's desk, he stands behind it
         for (int i = 0; i < 3; i++) policeCar(c, 4 + i * 6, 1, 49);
         Decor.flag(c, 2, 1, 2, 10);
     }

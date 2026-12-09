@@ -138,11 +138,12 @@ public final class Models {
 
     /** Yellow "Lanos" taxi: body, cabin, roof sign, bumpers, four spinning wheels. Front is -z. */
     public static class TaxiModel extends SinglePartEntityModel<com.socialrating.mob.TaxiEntity> {
-        private final ModelPart root;
+        private final ModelPart root, sign;
         private final ModelPart[] wheels = new ModelPart[4];
 
         public TaxiModel(ModelPart root) {
             this.root = root;
+            this.sign = root.getChild("sign");
             for (int i = 0; i < 4; i++) wheels[i] = root.getChild("wheel" + i);
         }
 
@@ -152,10 +153,10 @@ public final class Models {
             r.addChild("body", ModelPartBuilder.create()
                             .uv(0, 0).cuboid(-11f, -13f, -22f, 22, 8, 44)
                             .uv(0, 56).cuboid(-10f, -24f, -8f, 20, 11, 24)
-                            .uv(96, 56).cuboid(-4f, -26f, 1f, 8, 2, 4)
                             .uv(136, 0).cuboid(-11.5f, -8f, -23f, 23, 3, 1)
                             .uv(136, 8).cuboid(-11.5f, -8f, 22f, 23, 3, 1),
                     ModelTransform.pivot(0, 24, 0));
+            r.addChild("sign", ModelPartBuilder.create().uv(96, 56).cuboid(-4f, -26f, 1f, 8, 2, 4), ModelTransform.pivot(0, 24, 0));
             float[][] pos = {{-10.5f, -14f}, {10.5f, -14f}, {-10.5f, 14f}, {10.5f, 14f}};
             for (int i = 0; i < 4; i++)
                 r.addChild("wheel" + i, ModelPartBuilder.create().uv(136, 16).cuboid(-1.5f, -3.5f, -3.5f, 3, 7, 7),
@@ -169,6 +170,8 @@ public final class Models {
         @Override
         public void setAngles(com.socialrating.mob.TaxiEntity e, float limbAngle, float limbDistance, float age, float headYaw, float headPitch) {
             for (ModelPart w : wheels) w.pitch = limbAngle * 1.2f;
+            String v = e.variant();
+            sign.visible = v.equals("taxi") || v.equals("police") || v.equals("ambulance");
         }
     }
 

@@ -56,6 +56,12 @@
   "item.socialrating.jbl_speaker": "Колонка JBL",
   "item.socialrating.shahed_core": "Серцевина Матки Шахедів",
   "item.socialrating.taxi_keys": "Ключі від таксі «Ланос»",
+  "item.socialrating.police_keys": "Ключі від поліцейського «Пріуса»",
+  "item.socialrating.ambulance_keys": "Ключі від швидкої",
+  "item.socialrating.post_keys": "Ключі від бусу «Нової Пошти»",
+  "item.socialrating.black_keys": "Ключі від чорного «Бумера»",
+  "item.socialrating.zhiguli_keys": "Ключі від «Жигулів»",
+  "item.socialrating.police_baton": "Гумова кийка",
   "item.socialrating.atb_helmet": "Шолом (АТБ-Тактікал)",
   "item.socialrating.atb_chestplate": "Куртка (АТБ-Тактікал)",
   "item.socialrating.atb_leggings": "Штани (АТБ-Тактікал)",
@@ -94,5 +100,5 @@
   "entity.socialrating.shahed": "Шахед-136",
   "entity.socialrating.missile": "Ракета",
   "entity.socialrating.president_bike": "Велосипед «Слуга Народу»",
-  "entity.socialrating.taxi": "Таксі «Ланос»"
+  "entity.socialrating.taxi": "Автомобіль"
 }

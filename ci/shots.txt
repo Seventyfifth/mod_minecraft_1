@@ -1,4 +1,3 @@
 # name target dx dy dz yaw pitch time [flags]
-31_solomiya a:maidan.activist 0 1.5 7 180 8 6000 hud
-32_dome_inside lm:maidan 23 1.2 22 135 5 6000
-33_metro_stairs a:metro_khreshchatyk.hall 0 0.2 1 180 -25 6000
+34_cars a:station.taxi 4 3 -3 -90 22 6000 cars
+33_metro_stairs a:metro_khreshchatyk.hall 0 0.2 1 0 -25 6000

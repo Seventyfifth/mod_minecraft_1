@@ -39,7 +39,7 @@ final class LandmarksSouth {
         A("garages.mechanic", 22, 1, 12, 180);
         A("tck.officer", 27, 1, 24, 180);
         A("tck.bus", 44, 1, 8, 180);
-        A("poligon.sergeant", 59, 1, 20, 180);
+        A("poligon.sergeant", 59, 2, 20, 180);
         A("poligon.range", 59, 1, 74, 0);
         A("poligon.course_start", 20, 1, 40, 0);
         A("poligon.course_end", 20, 1, 100, 0);

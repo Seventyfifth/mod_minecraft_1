@@ -88,6 +88,22 @@ public final class ClientShots {
                 car.refreshPositionAndAngles(at.x, y, at.z, sp.getYaw() + 120, 0);
                 w.spawnEntity(car);
             });
+            if (s.flags().contains("cars")) server.execute(() -> {
+                ServerPlayerEntity sp = player(server, mc);
+                var w = server.getOverworld();
+                net.minecraft.util.math.Vec3d f = sp.getRotationVector().multiply(1, 0, 1).normalize();
+                net.minecraft.util.math.Vec3d side = new net.minecraft.util.math.Vec3d(-f.z, 0, f.x);
+                String[] vs = com.socialrating.mob.TaxiEntity.VARIANTS;
+                for (int i = 0; i < vs.length; i++) {
+                    var car = com.socialrating.mob.ModEntities.TAXI.create(w);
+                    if (car == null) continue;
+                    net.minecraft.util.math.Vec3d at = sp.getPos().add(f.multiply(10)).add(side.multiply((i - 2.5) * 3.4));
+                    int y = w.getTopY(net.minecraft.world.Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(at.x), (int) Math.floor(at.z));
+                    car.setVariant(vs[i]);
+                    car.refreshPositionAndAngles(at.x, y, at.z, sp.getYaw() + 150, 0);
+                    w.spawnEntity(car);
+                }
+            });
             if (s.flags().contains("map")) server.execute(() -> Phone.open(player(server, mc), "map"));
         }
         if (wait == 190) {
