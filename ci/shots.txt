@@ -24,3 +24,5 @@
 23_metro_hall a:metro_khreshchatyk.hall 0 0.2 0 90 5 6000
 24_casino_inside a:casino.croupier 6 1 0 90 15 6000
 25_platform_train a:station.spawn 7 2 0 90 12 6000
+26_station_hall a:station.cashier 28 4 30 135 12 18000 hud
+27_lavra_inside a:lavra.monk 0 1 0 0 5 18000

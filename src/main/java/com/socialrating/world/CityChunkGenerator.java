@@ -82,6 +82,11 @@ public class CityChunkGenerator extends ChunkGenerator {
         } catch (Throwable t) {
             SocialRatingMod.LOGGER.error("City generation failed at chunk {}", cp, t);
         }
+        try {
+            Lighting.interiors(world, minX, minZ);
+        } catch (Throwable t) {
+            SocialRatingMod.LOGGER.error("Interior lighting failed at chunk {}", cp, t);
+        }
     }
 
     private void paint(StructureWorldAccess world, int minX, int minZ) {

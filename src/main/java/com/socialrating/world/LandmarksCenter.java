@@ -159,6 +159,23 @@ final class LandmarksCenter {
         Decor.flag(c, 103, 31, 59, 8);
         // interior lights
         for (int x = 60; x < 98; x += 6) for (int z = 34; z < 88; z += 6) c.set(x, 15, z, S(Blocks.SEA_LANTERN));
+        // chandeliers hanging down into the hall
+        for (int x = 63; x < 96; x += 12) for (int z = 40; z < 88; z += 12) {
+            c.fill(x, 10, z, x, 14, z, S(Blocks.CHAIN));
+            c.set(x, 9, z, S(Blocks.PEARLESCENT_FROGLIGHT));
+            for (Direction dd : Direction.Type.HORIZONTAL) {
+                c.set(x + dd.getOffsetX(), 9, z + dd.getOffsetZ(), S(Blocks.GOLD_BLOCK));
+                c.set(x + dd.getOffsetX(), 8, z + dd.getOffsetZ(), S(Blocks.LANTERN).with(LanternBlock.HANGING, true));
+            }
+            c.set(x, 8, z, S(Blocks.LANTERN).with(LanternBlock.HANGING, true));
+        }
+        // wall sconces along the long walls
+        for (int z = 32; z < 90; z += 8) {
+            c.set(55, 4, z, S(Blocks.CHISELED_SANDSTONE));
+            c.set(55, 5, z, S(Blocks.LANTERN));
+            c.set(99, 4, z, S(Blocks.CHISELED_SANDSTONE));
+            c.set(99, 5, z, S(Blocks.LANTERN));
+        }
         for (int z = 48; z < 72; z += 6) c.set(103, 22, z, S(Blocks.LANTERN).with(LanternBlock.HANGING, true));
         c.air(54, 1, 56, 54, 4, 61);
         // ticket office (каса)
