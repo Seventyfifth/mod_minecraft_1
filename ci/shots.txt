@@ -7,7 +7,7 @@
 06_privat lm:privat 0 30 -45 0 25 3000
 07_casino_night lm:casino -40 18 0 -90 10 18000
 08_lavra lm:lavra -45 35 -45 -45 25 3000
-09_motherland lm:motherland -75 20 0 -90 -12 3000
+09_motherland a:motherland.plaza -45 40 16 -90 10 3000
 10_tec5 lm:tec5 -70 55 -70 -45 25 3000
 11_rynok lm:rynok 0 35 -50 0 35 3000
 12_obolon 20,130,-300 0 0 0 180 25 3000
@@ -23,4 +23,4 @@
 22_veteran a:maidan.veteran -4 0.2 0 -90 5 6000 hud
 23_metro_hall a:metro_khreshchatyk.hall 0 0.2 0 90 5 6000
 24_casino_inside a:casino.croupier 6 1 0 90 15 6000
-25_platform_train a:station.spawn 0 0.2 0 90 0 6000
+25_platform_train a:station.spawn 7 2 0 90 12 6000

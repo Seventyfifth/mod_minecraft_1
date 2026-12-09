@@ -188,6 +188,11 @@ public class SocialRatingMod implements ModInitializer {
                 for (int chz = -36; chz <= 36; chz += 3) w.getChunk(13, chz, ChunkStatus.FULL, true);
                 LOGGER.info("SR_SMOKE generated {} landmark chunks in {} ms", n, System.currentTimeMillis() - t0);
                 validate();
+                try {
+                    Playthrough.run(w);
+                } catch (Exception e) {
+                    LOGGER.error("SR_PLAY_FAIL crashed", e);
+                }
             });
             ServerTickEvents.END_SERVER_TICK.register(server -> {
                 if (done) return;

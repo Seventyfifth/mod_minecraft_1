@@ -157,6 +157,14 @@ public final class DialogueEngine {
 
     // ------------------------------------------------------------------ choosing
 
+    /** Test hook used by the CI playthrough. */
+    public static int testChoices(ServerPlayerEntity p) {
+        Session s = SESSIONS.get(p.getUuid());
+        return s == null ? 0 : s.shown.size();
+    }
+
+    public static void testChoose(ServerPlayerEntity p, int i) { choose(p, i); }
+
     private static void choose(ServerPlayerEntity p, int index) {
         Session s = SESSIONS.get(p.getUuid());
         if (s == null || index < 0 || index >= s.shown.size()) {

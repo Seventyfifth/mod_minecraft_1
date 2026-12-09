@@ -261,8 +261,18 @@ final class LandmarksCenter {
         Nature.flowerBed(c, 16, 50, 26, 58);
         Nature.flowerBed(c, 92, 50, 102, 58);
         // big screen
+        // two steel legs, framed panel, lit back
+        for (int z : new int[]{85, 95}) {
+            c.fill(102, 1, z, 102, 13, z, S(Blocks.POLISHED_DEEPSLATE_WALL));
+            c.set(102, 1, z - 1, S(Blocks.POLISHED_DEEPSLATE));
+            c.set(102, 1, z + 1, S(Blocks.POLISHED_DEEPSLATE));
+        }
+        c.fill(102, 14, 83, 102, 22, 97, S(Blocks.GRAY_CONCRETE));      // frame
+        c.fill(101, 15, 84, 101, 21, 96, S(Blocks.BLACK_STAINED_GLASS)); // panel
+        c.fill(102, 15, 84, 102, 21, 96, S(Blocks.SEA_LANTERN));        // backlight
+        c.fill(102, 23, 86, 102, 23, 94, S(Blocks.GRAY_CONCRETE));
+        c.set(102, 24, 90, S(Blocks.OCHRE_FROGLIGHT));
         Decor.sign(c, 100, 18, 90, Direction.WEST, "НОВИНИ: СОЦІАЛЬНИЙ РЕЙТИНГ\nЗРІС НА 3000%!", 0x55FFFF, 1.2f, 0xF0000000);
-        c.fill(101, 1, 84, 103, 24, 96, S(Blocks.BLACK_CONCRETE));
         Decor.kiosk(c, 16, 1, 96, Direction.EAST, "КАВА", S(Blocks.BROWN_CONCRETE));
         Decor.kiosk(c, 98, 1, 70, Direction.WEST, "МОРОЗИВО", S(Blocks.LIGHT_BLUE_CONCRETE));
     }

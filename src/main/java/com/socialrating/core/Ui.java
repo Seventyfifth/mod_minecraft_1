@@ -13,6 +13,7 @@ public final class Ui {
     private Ui() {}
 
     public static void banner(ServerPlayerEntity p, String title, String subtitle) {
+        if (p instanceof net.fabricmc.fabric.api.entity.FakePlayer) return;
         p.networkHandler.sendPacket(new TitleFadeS2CPacket(6, 50, 14));
         p.networkHandler.sendPacket(new SubtitleS2CPacket(Text.literal(subtitle)));
         p.networkHandler.sendPacket(new TitleS2CPacket(Text.literal(title)));

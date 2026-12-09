@@ -61,6 +61,8 @@ public final class SrNet {
     }
 
     public static void send(ServerPlayerEntity player, String type, NbtCompound data) {
+        if (player instanceof net.fabricmc.fabric.api.entity.FakePlayer) return;
+        if (player.networkHandler == null) return;
         if (ServerPlayNetworking.canSend(player, S2C.ID)) ServerPlayNetworking.send(player, new S2C(type, data));
     }
 }

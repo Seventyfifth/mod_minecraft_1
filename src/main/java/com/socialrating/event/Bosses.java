@@ -78,6 +78,8 @@ public final class Bosses {
     private static final Map<UUID, List<Vec3d>> MARKS = new HashMap<>();
     private static final Map<UUID, List<UUID>> MINIONS = new HashMap<>();
 
+    public static Entity active(String id) { return ACTIVE.get(id); }
+
     public static boolean fighting(String id) {
         Entity e = ACTIVE.get(id);
         return e != null && e.isAlive() && !e.isRemoved();
