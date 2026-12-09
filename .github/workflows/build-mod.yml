@@ -88,6 +88,17 @@ jobs:
           git -c user.name=ci -c user.email=ci@localhost commit -qm "shots ${GITHUB_SHA}"
           git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" ci-shots
 
+      - name: Publish JAR to the jar branch
+        if: github.ref == 'refs/heads/main'
+        run: |
+          mkdir -p jarout && cp build/libs/*.jar jarout/ && rm -f jarout/*-sources.jar
+          cd jarout
+          git init -q
+          git checkout -q -b jar
+          git add .
+          git -c user.name=ci -c user.email=ci@localhost commit -qm "jar ${GITHUB_SHA}"
+          git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" jar
+
       - name: Upload Fabric Mod JAR artifact
         uses: actions/upload-artifact@v4
         with:
