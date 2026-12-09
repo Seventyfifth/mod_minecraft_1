@@ -1,0 +1,23 @@
+{
+ "title": "Ніч у музеї",
+ "act": 0,
+ "type": "side",
+ "giver": "guide",
+ "description": "Екскурсоводка обіцяє нічну екскурсію.",
+ "steps": [
+  {
+   "type": "talk",
+   "npc": "guide",
+   "text": "Прийди до екскурсоводки (краще вночі)"
+  }
+ ],
+ "requires": [
+  "main_09"
+ ],
+ "rewards": {
+  "rating": 60,
+  "items": [
+   "socialrating:kyiv_cake"
+  ]
+ }
+}

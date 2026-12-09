@@ -1,0 +1,30 @@
+{
+ "title": "Улов на Оболоні",
+ "act": 0,
+ "type": "side",
+ "giver": "fisher",
+ "description": "Рибалка Семенович мріє про улов.",
+ "steps": [
+  {
+   "type": "item",
+   "item": "minecraft:cod",
+   "count": 3,
+   "text": "Злови 3 тріски з пірсу (вудка — ПКМ у воду)"
+  },
+  {
+   "type": "talk",
+   "npc": "fisher",
+   "text": "Покажи улов Семеновичу"
+  }
+ ],
+ "requires": [
+  "main_05"
+ ],
+ "rewards": {
+  "money": 300,
+  "rating": 30,
+  "items": [
+   "socialrating:salo*3"
+  ]
+ }
+}

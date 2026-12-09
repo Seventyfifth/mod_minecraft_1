@@ -334,6 +334,8 @@ public final class DialogueEngine {
                         BlockPos t = Landmarks.anchor(arg);
                         if (t != null) p.setSpawnPoint(p.getServerWorld().getRegistryKey(), t, 0f, true, false);
                     }
+                    case "raid" -> AirRaids.start(p.getServer(), false);
+                    case "blackout" -> com.socialrating.event.CityEvents.startBlackout(p.getServer(), 600);
                     case "close" -> {}
                     default -> SocialRatingMod.LOGGER.warn("Unknown dialogue action {}", raw);
                 }
@@ -344,6 +346,4 @@ public final class DialogueEngine {
         }
     }
 
-    @SuppressWarnings("unused")
-    private static RegistryEntry<SoundEvent> unused() { return null; }
 }

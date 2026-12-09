@@ -1,0 +1,44 @@
+{
+ "title": "Маршрутка №288",
+ "act": 4,
+ "type": "main",
+ "giver": "dispatcher",
+ "description": "На Троєщині маршрутки ходять, як хочуть, а платять «Королю».",
+ "steps": [
+  {
+   "type": "talk",
+   "npc": "vasya",
+   "text": "Знайди гопника Васю на Троєщинському ринку"
+  },
+  {
+   "type": "boss",
+   "target": "vasya",
+   "text": "Переможи Гопника Васю",
+   "anchor": "rynok.vasya"
+  },
+  {
+   "type": "talk",
+   "npc": "dispatcher",
+   "text": "Поговори з диспетчером Рустамом у депо"
+  },
+  {
+   "type": "kill",
+   "target": "thug:driver",
+   "count": 4,
+   "text": "Прорвися крізь водіїв у депо маршруток",
+   "anchor": "rynok.dispatcher"
+  },
+  {
+   "type": "boss",
+   "target": "marshrutka_king",
+   "text": "Переможи Короля маршруток «288»",
+   "anchor": "rynok.arena"
+  }
+ ],
+ "next": "main_17",
+ "complete_text": "Акт IV завершено. Троєщина вільна, світло повернулось",
+ "rewards": {
+  "money": 1500,
+  "rating": 150
+ }
+}

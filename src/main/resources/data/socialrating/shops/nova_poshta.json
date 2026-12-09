@@ -1,0 +1,14 @@
+{
+ "title": "Нова Пошта",
+ "buy": [
+  {
+   "item": "socialrating:parcel",
+   "price": 220
+  },
+  {
+   "item": "socialrating:first_aid",
+   "price": 130
+  }
+ ],
+ "sell": []
+}

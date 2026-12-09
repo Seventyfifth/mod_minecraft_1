@@ -1,0 +1,26 @@
+{
+ "title": "Козацька зброярня музею",
+ "buy": [
+  {
+   "item": "socialrating:cossack_helmet",
+   "price": 3000
+  },
+  {
+   "item": "socialrating:cossack_chestplate",
+   "price": 5000
+  },
+  {
+   "item": "socialrating:cossack_leggings",
+   "price": 4500
+  },
+  {
+   "item": "socialrating:cossack_boots",
+   "price": 2800
+  },
+  {
+   "item": "socialrating:cossack_saber",
+   "price": 4000
+  }
+ ],
+ "sell": []
+}

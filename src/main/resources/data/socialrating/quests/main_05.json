@@ -1,0 +1,33 @@
+{
+ "title": "Серце міста",
+ "act": 1,
+ "type": "main",
+ "giver": "veteran",
+ "description": "На Майдані завжди знають, що відбувається в місті.",
+ "steps": [
+  {
+   "type": "talk",
+   "npc": "veteran",
+   "text": "Поговори з дідом Петром на Майдані"
+  },
+  {
+   "type": "talk",
+   "npc": "activist",
+   "text": "Поговори з активісткою Соломією"
+  },
+  {
+   "type": "talk",
+   "npc": "police_captain",
+   "text": "Зайди до капітана Сидоренка в дільницю"
+  }
+ ],
+ "next": "main_06",
+ "complete_text": "Акт I завершено. Місто прийняло тебе — але в ньому щось гниє.",
+ "rewards": {
+  "money": 250,
+  "rating": 60,
+  "items": [
+   "socialrating:first_aid*2"
+  ]
+ }
+}

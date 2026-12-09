@@ -1,0 +1,27 @@
+{
+ "title": "Кур'єр місяця",
+ "act": 0,
+ "type": "side",
+ "giver": "np_operator",
+ "description": "Нова Пошта шукає кур'єрів.",
+ "steps": [
+  {
+   "type": "event",
+   "event": "job_done:courier",
+   "count": 3,
+   "text": "Виконай 3 доставки професією «Кур'єр»"
+  },
+  {
+   "type": "talk",
+   "npc": "np_operator",
+   "text": "Отримай премію в Дениса"
+  }
+ ],
+ "requires": [
+  "main_03"
+ ],
+ "rewards": {
+  "money": 600,
+  "rating": 40
+ }
+}

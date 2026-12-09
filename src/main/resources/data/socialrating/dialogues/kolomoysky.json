@@ -1,0 +1,54 @@
+{
+ "hub": "hub",
+ "entry": [],
+ "nodes": {
+  "q:main_11:2": {
+   "text": "Кофе будешь пить?",
+   "choices": [
+    {
+     "text": "Буду.",
+     "goto": "q:main_11:2:a",
+     "do": [
+      "give:socialrating:coffee",
+      "sound:kolomoysky_coffee"
+     ]
+    }
+   ]
+  },
+  "q:main_11:2:a": {
+   "text": "[Він мовчки наливає каву й кладе на стіл VIP-картку казино «Лас-Дніпро 777».]",
+   "choices": [
+    {
+     "text": "Взяти картку",
+     "do": [
+      "give:socialrating:casino_vip"
+     ]
+    }
+   ]
+  },
+  "hub": {
+   "text": "Кофе будешь пить?",
+   "choices": [
+    {
+     "text": "Буду.",
+     "do": [
+      "give:socialrating:coffee",
+      "sound:kolomoysky_coffee"
+     ]
+    },
+    {
+     "text": "VIP-обслуговування",
+     "do": [
+      "shop:privat_vip"
+     ],
+     "if": [
+      "rating:1700"
+     ]
+    },
+    {
+     "text": "Бувай."
+    }
+   ]
+  }
+ }
+}

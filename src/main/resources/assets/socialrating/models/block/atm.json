@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "top": "socialrating:block/atm_top",
+    "front": "socialrating:block/atm_front",
+    "side": "socialrating:block/atm_side"
+  }
+}

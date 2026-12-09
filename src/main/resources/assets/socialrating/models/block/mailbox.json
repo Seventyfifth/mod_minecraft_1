@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "top": "socialrating:block/mailbox_top",
+    "front": "socialrating:block/mailbox_front",
+    "side": "socialrating:block/mailbox_side"
+  }
+}

@@ -1,0 +1,29 @@
+{
+ "title": "Свічка за місто",
+ "act": 0,
+ "type": "side",
+ "giver": "monk",
+ "description": "Отець Варфоломій просить про свічку.",
+ "steps": [
+  {
+   "type": "item",
+   "item": "minecraft:candle",
+   "count": 1,
+   "text": "Купи свічку в церковній лавці"
+  },
+  {
+   "type": "talk",
+   "npc": "monk",
+   "text": "Віддай свічку отцю"
+  }
+ ],
+ "requires": [
+  "main_03"
+ ],
+ "rewards": {
+  "rating": 50,
+  "items": [
+   "socialrating:compote"
+  ]
+ }
+}

@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "socialrating:block/mailbox"
+    },
+    "facing=east": {
+      "model": "socialrating:block/mailbox",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "socialrating:block/mailbox",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "socialrating:block/mailbox",
+      "y": 270
+    }
+  }
+}

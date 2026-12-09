@@ -1,0 +1,40 @@
+{
+ "title": "Податкова перевірка",
+ "act": 2,
+ "type": "main",
+ "giver": "police_captain",
+ "description": "Час перевірити тих, хто перевіряє всіх.",
+ "steps": [
+  {
+   "type": "talk",
+   "npc": "tax_inspector",
+   "text": "Пройди до Податкової й поговори з інспектором Гнатюком"
+  },
+  {
+   "type": "visit",
+   "anchor": "podatkova.arena_entry",
+   "text": "Спустись сходами в архів Податкової",
+   "radius": 5
+  },
+  {
+   "type": "boss",
+   "target": "tax_chief",
+   "text": "Переможи Голову Податкової «Кешбек»",
+   "anchor": "podatkova.arena"
+  },
+  {
+   "type": "talk",
+   "npc": "police_captain",
+   "text": "Доповідай капітану Сидоренку"
+  }
+ ],
+ "next": "main_10",
+ "complete_text": "Акт II завершено. Перший член Синдикату впав",
+ "rewards": {
+  "money": 800,
+  "rating": 120,
+  "items": [
+   "socialrating:first_aid*3"
+  ]
+ }
+}

@@ -1,0 +1,44 @@
+{
+ "title": "Суд над Синдикатом",
+ "act": 6,
+ "type": "main",
+ "giver": "judge",
+ "description": "Кібер-Бюрократ ховається в бункері під Печерським судом.",
+ "steps": [
+  {
+   "type": "talk",
+   "npc": "bailiff",
+   "text": "Поговори з приставом Михайлом у Печерському суді"
+  },
+  {
+   "type": "talk",
+   "npc": "judge",
+   "text": "Отримай дозвіл у судді Сухорука"
+  },
+  {
+   "type": "visit",
+   "anchor": "court.arena_entry",
+   "text": "Спустись у бункер під судом",
+   "radius": 5
+  },
+  {
+   "type": "boss",
+   "target": "bureaucrat",
+   "text": "Переможи Кібер-Бюрократа 9000",
+   "anchor": "court.arena"
+  },
+  {
+   "type": "talk",
+   "npc": "police_captain",
+   "text": "Доповідай капітану Сидоренку"
+  }
+ ],
+ "next": "main_20",
+ "rewards": {
+  "money": 2000,
+  "rating": 200,
+  "items": [
+   "socialrating:first_aid*4"
+  ]
+ }
+}

@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "socialrating:block/atm"
+    },
+    "facing=east": {
+      "model": "socialrating:block/atm",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "socialrating:block/atm",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "socialrating:block/atm",
+      "y": 270
+    }
+  }
+}

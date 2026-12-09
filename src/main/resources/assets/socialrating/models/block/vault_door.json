@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "top": "socialrating:block/vault_door_top",
+    "front": "socialrating:block/vault_door_front",
+    "side": "socialrating:block/vault_door_side"
+  }
+}

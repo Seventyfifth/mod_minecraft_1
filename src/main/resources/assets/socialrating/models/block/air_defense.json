@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "top": "socialrating:block/air_defense_top",
+    "front": "socialrating:block/air_defense_front",
+    "side": "socialrating:block/air_defense_side"
+  }
+}

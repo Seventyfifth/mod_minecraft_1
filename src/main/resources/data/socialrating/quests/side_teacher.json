@@ -1,0 +1,48 @@
+{
+ "title": "Урок історії",
+ "act": 0,
+ "type": "side",
+ "giver": "teacher",
+ "description": "Світлана Іванівна дає домашнє завдання.",
+ "steps": [
+  {
+   "type": "visit",
+   "anchor": "lavra.monk",
+   "text": "Відвідай Києво-Печерську Лавру",
+   "radius": 20
+  },
+  {
+   "type": "visit",
+   "anchor": "motherland.guide",
+   "text": "Відвідай Батьківщину-Матір",
+   "radius": 20
+  },
+  {
+   "type": "visit",
+   "anchor": "maidan.center",
+   "text": "Відвідай Майдан Незалежності",
+   "radius": 25
+  },
+  {
+   "type": "visit",
+   "anchor": "stadium.center",
+   "text": "Відвідай НСК «Олімпійський»",
+   "radius": 30
+  },
+  {
+   "type": "talk",
+   "npc": "teacher",
+   "text": "Розкажи вчительці про екскурсію"
+  }
+ ],
+ "requires": [
+  "main_03"
+ ],
+ "rewards": {
+  "money": 350,
+  "rating": 80,
+  "items": [
+   "socialrating:kyiv_cake"
+  ]
+ }
+}

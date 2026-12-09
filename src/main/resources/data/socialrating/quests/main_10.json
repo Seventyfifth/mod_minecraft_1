@@ -1,0 +1,45 @@
+{
+ "title": "Толік у боргах",
+ "act": 3,
+ "type": "main",
+ "giver": "tolik",
+ "description": "Філософ з вокзалу ховається. Схоже, його знайшли колектори.",
+ "steps": [
+  {
+   "type": "talk",
+   "npc": "tolik",
+   "text": "Знайди Толіка-філософа на вокзалі"
+  },
+  {
+   "type": "talk",
+   "npc": "loan_clerk",
+   "text": "Поговори з Кристиною в МФО «Швидкі Гроші» на Оболоні"
+  },
+  {
+   "type": "kill",
+   "target": "thug:collector",
+   "count": 3,
+   "text": "Прорвися крізь колекторів біля МФО",
+   "anchor": "collectors.arena_entry"
+  },
+  {
+   "type": "boss",
+   "target": "collector",
+   "text": "Переможи колектора Ігоря в кімнаті переговорів",
+   "anchor": "collectors.arena"
+  },
+  {
+   "type": "talk",
+   "npc": "tolik",
+   "text": "Повернись до Толіка"
+  }
+ ],
+ "next": "main_11",
+ "rewards": {
+  "money": 700,
+  "rating": 90,
+  "items": [
+   "socialrating:lucky_hrivnia"
+  ]
+ }
+}

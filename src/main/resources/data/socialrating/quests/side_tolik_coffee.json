@@ -1,0 +1,30 @@
+{
+ "title": "Кава для філософа",
+ "act": 0,
+ "type": "side",
+ "giver": "tolik",
+ "description": "Толік хоче кави.",
+ "steps": [
+  {
+   "type": "item",
+   "item": "socialrating:coffee",
+   "count": 1,
+   "text": "Принеси Толіку каву (Ашот, АТБ, ПриватБанк)"
+  },
+  {
+   "type": "talk",
+   "npc": "tolik",
+   "text": "Віддай каву Толіку"
+  }
+ ],
+ "requires": [
+  "main_03"
+ ],
+ "rewards": {
+  "money": 150,
+  "rating": 25,
+  "items": [
+   "socialrating:nokia_3310"
+  ]
+ }
+}

@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "top": "socialrating:block/metro_turnstile_top",
+    "front": "socialrating:block/metro_turnstile_front",
+    "side": "socialrating:block/metro_turnstile_side"
+  }
+}

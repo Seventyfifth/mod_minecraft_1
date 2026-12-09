@@ -1,0 +1,36 @@
+{
+ "title": "Марафон Києвом",
+ "act": 0,
+ "type": "side",
+ "giver": "coach",
+ "description": "Тренер Петрович готує марафон.",
+ "steps": [
+  {
+   "type": "visit",
+   "anchor": "maidan.center",
+   "text": "Добіжи до Майдану",
+   "radius": 20
+  },
+  {
+   "type": "visit",
+   "anchor": "lavra.monk",
+   "text": "Добіжи до Лаври",
+   "radius": 20
+  },
+  {
+   "type": "talk",
+   "npc": "coach",
+   "text": "Повернись до тренера"
+  }
+ ],
+ "requires": [
+  "main_03"
+ ],
+ "rewards": {
+  "money": 250,
+  "rating": 40,
+  "items": [
+   "socialrating:energy_drink*3"
+  ]
+ }
+}

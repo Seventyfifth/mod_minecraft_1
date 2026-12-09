@@ -1,0 +1,29 @@
+{
+ "title": "Борг Васі",
+ "act": 0,
+ "type": "side",
+ "giver": "lyuda",
+ "description": "Торговка Люда хоче свої гроші.",
+ "steps": [
+  {
+   "type": "talk",
+   "npc": "vasya",
+   "text": "Поговори з Васею про борг"
+  },
+  {
+   "type": "talk",
+   "npc": "lyuda",
+   "text": "Віддай гроші Люді"
+  }
+ ],
+ "requires": [
+  "main_16"
+ ],
+ "rewards": {
+  "money": 200,
+  "rating": 30,
+  "items": [
+   "socialrating:builder_helmet"
+  ]
+ }
+}

@@ -1,0 +1,31 @@
+{
+ "title": "Небо над Києвом",
+ "act": 6,
+ "type": "main",
+ "giver": "aide",
+ "description": "Останній бій — у небі над Батьківщиною-Матір'ю.",
+ "steps": [
+  {
+   "type": "talk",
+   "npc": "aide",
+   "text": "Поговори з радником Арсенієм в Офісі Президента"
+  },
+  {
+   "type": "visit",
+   "anchor": "motherland.plaza",
+   "text": "Займи позицію на площі біля Батьківщини-Матері",
+   "radius": 12
+  },
+  {
+   "type": "boss",
+   "target": "shahed_mother",
+   "text": "Збий Матку Шахедів (ПКМ по турелі ППО, луки)",
+   "anchor": "motherland.plaza"
+  }
+ ],
+ "next": "main_21",
+ "rewards": {
+  "money": 3000,
+  "rating": 300
+ }
+}

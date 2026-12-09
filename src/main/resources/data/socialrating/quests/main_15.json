@@ -1,0 +1,36 @@
+{
+ "title": "Повітряна тривога",
+ "act": 4,
+ "type": "main",
+ "giver": "dj",
+ "description": "Радіо «Мемне FM» першим дізнається, коли летять шахеди.",
+ "steps": [
+  {
+   "type": "talk",
+   "npc": "dj",
+   "text": "Зайди на радіо «Мемне FM» на Подолі"
+  },
+  {
+   "type": "event",
+   "event": "alarm_survived",
+   "count": 1,
+   "text": "Пережди тривогу в метро або укритті (під землею)"
+  },
+  {
+   "type": "talk",
+   "npc": "sergeant",
+   "text": "Поговори з сержантом на полігоні"
+  },
+  {
+   "type": "event",
+   "event": "shahed_down",
+   "count": 1,
+   "text": "Збий шахед під час наступної тривоги (лук, тапок, ППО)"
+  }
+ ],
+ "next": "main_16",
+ "rewards": {
+  "money": 900,
+  "rating": 120
+ }
+}

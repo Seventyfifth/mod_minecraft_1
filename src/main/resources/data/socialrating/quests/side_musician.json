@@ -1,0 +1,29 @@
+{
+ "title": "Струни для бандури",
+ "act": 0,
+ "type": "side",
+ "giver": "musician",
+ "description": "Бандуристу Тарасу потрібні струни.",
+ "steps": [
+  {
+   "type": "item",
+   "item": "minecraft:string",
+   "count": 4,
+   "text": "Знайди 4 нитки (Троєщинський ринок)"
+  },
+  {
+   "type": "talk",
+   "npc": "musician",
+   "text": "Принеси нитки Тарасу"
+  }
+ ],
+ "requires": [
+  "main_03"
+ ],
+ "rewards": {
+  "rating": 50,
+  "items": [
+   "socialrating:bandura"
+  ]
+ }
+}

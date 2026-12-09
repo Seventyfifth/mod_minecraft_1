@@ -1,0 +1,30 @@
+{
+ "title": "Пузата Хата",
+ "buy": [
+  {
+   "item": "socialrating:borscht",
+   "price": 110
+  },
+  {
+   "item": "socialrating:varenyky",
+   "price": 90
+  },
+  {
+   "item": "socialrating:pampushky",
+   "price": 30
+  },
+  {
+   "item": "socialrating:compote",
+   "price": 45
+  },
+  {
+   "item": "socialrating:salo",
+   "price": 70
+  },
+  {
+   "item": "socialrating:kyiv_cake",
+   "price": 260
+  }
+ ],
+ "sell": []
+}

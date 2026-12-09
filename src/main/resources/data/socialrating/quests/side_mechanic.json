@@ -1,0 +1,29 @@
+{
+ "title": "Велосипед Президента",
+ "act": 0,
+ "type": "side",
+ "giver": "mechanic",
+ "description": "Михалич ремонтує легендарний велосипед.",
+ "steps": [
+  {
+   "type": "item",
+   "item": "socialrating:nokia_3310",
+   "count": 3,
+   "text": "Знайди 3 телефони Nokia 3310 (лут з колекторів, посилки, ринок)"
+  },
+  {
+   "type": "talk",
+   "npc": "mechanic",
+   "text": "Принеси телефони Михаличу"
+  }
+ ],
+ "requires": [
+  "main_06"
+ ],
+ "rewards": {
+  "rating": 60,
+  "items": [
+   "socialrating:president_bike"
+  ]
+ }
+}

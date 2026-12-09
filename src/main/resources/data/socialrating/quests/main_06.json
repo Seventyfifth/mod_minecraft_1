@@ -1,0 +1,29 @@
+{
+ "title": "Привокзальні гопники",
+ "act": 2,
+ "type": "main",
+ "giver": "police_captain",
+ "description": "Біля вокзалу хтось «тримає» площу. Капітан просить навести порядок.",
+ "steps": [
+  {
+   "type": "kill",
+   "target": "thug:gopnik",
+   "count": 4,
+   "text": "Розберися з гопниками біля вокзалу",
+   "anchor": "station.gopnik_spot"
+  },
+  {
+   "type": "talk",
+   "npc": "police_captain",
+   "text": "Доповідай капітану Сидоренку"
+  }
+ ],
+ "next": "main_07",
+ "rewards": {
+  "money": 300,
+  "rating": 50,
+  "items": [
+   "socialrating:baseball_bat"
+  ]
+ }
+}

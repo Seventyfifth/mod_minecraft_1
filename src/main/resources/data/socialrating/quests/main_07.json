@@ -1,0 +1,40 @@
+{
+ "title": "Оновлення даних",
+ "act": 2,
+ "type": "main",
+ "giver": "tck_officer",
+ "description": "Усім треба оновити військово-облікові дані. Навіть тобі.",
+ "steps": [
+  {
+   "type": "talk",
+   "npc": "tck_officer",
+   "text": "Зайди до ТЦК на півдні міста й поговори з майором Сірченком"
+  },
+  {
+   "type": "talk",
+   "npc": "sergeant",
+   "text": "Знайди сержанта Залізняка на полігоні"
+  },
+  {
+   "type": "event",
+   "event": "poligon_done",
+   "count": 1,
+   "text": "Пройди смугу перешкод і переможи інструкторів"
+  },
+  {
+   "type": "talk",
+   "npc": "sergeant",
+   "text": "Доповідай сержанту"
+  }
+ ],
+ "next": "main_08",
+ "complete_text": "Тепер у тебе є бронь — і повага сержанта",
+ "rewards": {
+  "money": 250,
+  "rating": 80,
+  "items": [
+   "socialrating:draft_exemption",
+   "socialrating:pixel_helmet"
+  ]
+ }
+}

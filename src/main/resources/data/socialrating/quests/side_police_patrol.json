@@ -1,0 +1,30 @@
+{
+ "title": "Нічний патруль",
+ "act": 0,
+ "type": "side",
+ "giver": "police_officer",
+ "description": "Лейтенант Ковальчук просить допомогти.",
+ "steps": [
+  {
+   "type": "kill",
+   "target": "thug:any",
+   "count": 5,
+   "text": "Прожени 5 хуліганів (будь-де)"
+  },
+  {
+   "type": "talk",
+   "npc": "police_officer",
+   "text": "Доповідай лейтенанту"
+  }
+ ],
+ "requires": [
+  "main_09"
+ ],
+ "rewards": {
+  "money": 500,
+  "rating": 60,
+  "items": [
+   "socialrating:bribe"
+  ]
+ }
+}

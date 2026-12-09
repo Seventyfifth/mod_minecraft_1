@@ -1,0 +1,18 @@
+{
+ "title": "Церковна лавка",
+ "buy": [
+  {
+   "item": "minecraft:candle",
+   "price": 20
+  },
+  {
+   "item": "socialrating:kyiv_cake",
+   "price": 280
+  },
+  {
+   "item": "socialrating:compote",
+   "price": 40
+  }
+ ],
+ "sell": []
+}

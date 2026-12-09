@@ -1,0 +1,50 @@
+{
+ "title": "Загублена посилка",
+ "act": 2,
+ "type": "main",
+ "giver": "np_operator",
+ "description": "На пошті зникла посилка, адресована інспектору Податкової.",
+ "steps": [
+  {
+   "type": "talk",
+   "npc": "np_operator",
+   "text": "Капітан просив розпитати Дениса з Нової Пошти №1"
+  },
+  {
+   "type": "talk",
+   "npc": "shadow",
+   "text": "Знайди «Тінь» на чорному ринку на Подолі"
+  },
+  {
+   "type": "kill",
+   "target": "thug:bandit",
+   "count": 3,
+   "text": "Прожени бандитів Барона в провулку на Подолі",
+   "anchor": "black_market.shadow"
+  },
+  {
+   "type": "talk",
+   "npc": "shadow",
+   "text": "Повернись до «Тіні»"
+  },
+  {
+   "type": "item",
+   "item": "socialrating:evidence",
+   "count": 1,
+   "text": "Тримай компромат при собі"
+  },
+  {
+   "type": "talk",
+   "npc": "police_captain",
+   "text": "Віднеси компромат капітану Сидоренку"
+  }
+ ],
+ "next": "main_09",
+ "rewards": {
+  "money": 400,
+  "rating": 60,
+  "items": [
+   "socialrating:borscht_grenade*3"
+  ]
+ }
+}

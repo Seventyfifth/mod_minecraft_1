@@ -1,0 +1,25 @@
+{
+ "title": "Контрабанда",
+ "act": 0,
+ "type": "side",
+ "giver": "shadow",
+ "description": "Тінь пропонує сумнівну роботу.",
+ "steps": [
+  {
+   "type": "talk",
+   "npc": "dacha_guard",
+   "text": "Віднеси посилку охоронцю на дачу Барона (Дарниця)"
+  },
+  {
+   "type": "talk",
+   "npc": "shadow",
+   "text": "Повернись до Тіні"
+  }
+ ],
+ "requires": [
+  "main_12"
+ ],
+ "rewards": {
+  "money": 900
+ }
+}

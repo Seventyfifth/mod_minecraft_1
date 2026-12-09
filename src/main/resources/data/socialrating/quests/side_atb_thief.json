@@ -1,0 +1,31 @@
+{
+ "title": "Злодій в АТБ",
+ "act": 0,
+ "type": "side",
+ "giver": "atb_guard",
+ "description": "Охоронник Вітьок у відчаї.",
+ "steps": [
+  {
+   "type": "kill",
+   "target": "thug:gopnik",
+   "count": 2,
+   "text": "Знайди злодіїв біля АТБ",
+   "anchor": "atb.guard"
+  },
+  {
+   "type": "talk",
+   "npc": "atb_guard",
+   "text": "Повернись до Вітька"
+  }
+ ],
+ "requires": [
+  "main_03"
+ ],
+ "rewards": {
+  "money": 250,
+  "rating": 35,
+  "items": [
+   "socialrating:energy_drink*2"
+  ]
+ }
+}

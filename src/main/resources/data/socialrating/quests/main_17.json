@@ -1,0 +1,48 @@
+{
+ "title": "Бабусин парк",
+ "act": 5,
+ "type": "main",
+ "giver": "granny",
+ "description": "Баба Галя дуже засмучена: її улюблений сквер зносять.",
+ "steps": [
+  {
+   "type": "talk",
+   "npc": "granny",
+   "text": "Провідай бабу Галю в приватному секторі"
+  },
+  {
+   "type": "talk",
+   "npc": "foreman",
+   "text": "Поговори з прорабом Бетоновичем на будові"
+  },
+  {
+   "type": "kill",
+   "target": "thug:worker",
+   "count": 5,
+   "text": "Зупини будівельників забудовника",
+   "anchor": "construction.foreman"
+  },
+  {
+   "type": "boss",
+   "target": "developer",
+   "text": "Переможи Бетонного Барона",
+   "anchor": "construction.arena"
+  },
+  {
+   "type": "talk",
+   "npc": "granny",
+   "text": "Повернись до баби Галі"
+  }
+ ],
+ "next": "main_18",
+ "rewards": {
+  "money": 1200,
+  "rating": 160,
+  "items": [
+   "socialrating:vyshyvanka_chestplate",
+   "socialrating:vyshyvanka_helmet",
+   "socialrating:compote*3",
+   "socialrating:borscht*3"
+  ]
+ }
+}

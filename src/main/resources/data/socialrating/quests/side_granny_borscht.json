@@ -1,0 +1,31 @@
+{
+ "title": "Справжній борщ",
+ "act": 0,
+ "type": "side",
+ "giver": "granny",
+ "description": "Бабуся варить борщ.",
+ "steps": [
+  {
+   "type": "item",
+   "item": "minecraft:beetroot",
+   "count": 6,
+   "text": "Збери 6 буряків (город баби Галі або ринок)"
+  },
+  {
+   "type": "talk",
+   "npc": "granny",
+   "text": "Віддай буряки бабі Галі"
+  }
+ ],
+ "requires": [
+  "main_04"
+ ],
+ "rewards": {
+  "rating": 40,
+  "items": [
+   "socialrating:borscht*4",
+   "socialrating:compote*2",
+   "socialrating:granny_slipper"
+  ]
+ }
+}

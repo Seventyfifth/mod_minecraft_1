@@ -1,0 +1,26 @@
+{
+ "title": "ПриватБанк · VIP",
+ "buy": [
+  {
+   "item": "socialrating:oligarch_helmet",
+   "price": 2000
+  },
+  {
+   "item": "socialrating:oligarch_chestplate",
+   "price": 3500
+  },
+  {
+   "item": "socialrating:oligarch_leggings",
+   "price": 3000
+  },
+  {
+   "item": "socialrating:oligarch_boots",
+   "price": 1800
+  },
+  {
+   "item": "socialrating:bribe",
+   "price": 450
+  }
+ ],
+ "sell": []
+}

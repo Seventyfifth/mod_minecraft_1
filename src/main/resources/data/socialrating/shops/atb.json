@@ -1,0 +1,54 @@
+{
+ "title": "АТБ-Маркет",
+ "buy": [
+  {
+   "item": "socialrating:energy_drink",
+   "price": 60
+  },
+  {
+   "item": "socialrating:coffee",
+   "price": 35
+  },
+  {
+   "item": "socialrating:kvas",
+   "price": 25
+  },
+  {
+   "item": "socialrating:sunflower_seeds",
+   "price": 15
+  },
+  {
+   "item": "socialrating:salo",
+   "price": 60
+  },
+  {
+   "item": "socialrating:first_aid",
+   "price": 120
+  },
+  {
+   "item": "socialrating:powerbank",
+   "price": 300
+  },
+  {
+   "item": "socialrating:metro_token",
+   "price": 20
+  },
+  {
+   "item": "socialrating:atb_helmet",
+   "price": 250
+  },
+  {
+   "item": "socialrating:atb_chestplate",
+   "price": 420
+  },
+  {
+   "item": "socialrating:atb_leggings",
+   "price": 360
+  },
+  {
+   "item": "socialrating:atb_boots",
+   "price": 200
+  }
+ ],
+ "sell": []
+}

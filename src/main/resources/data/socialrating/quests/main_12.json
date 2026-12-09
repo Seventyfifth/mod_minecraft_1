@@ -1,0 +1,45 @@
+{
+ "title": "Лас-Дніпро 777",
+ "act": 3,
+ "type": "main",
+ "giver": "casino_bouncer",
+ "description": "У підвалі казино сидить Барон 90-х. Там же — гроші половини Синдикату.",
+ "steps": [
+  {
+   "type": "talk",
+   "npc": "casino_bouncer",
+   "text": "Покажи VIP-картку Гені на вході в казино"
+  },
+  {
+   "type": "event",
+   "event": "casino_spin",
+   "count": 3,
+   "text": "Покрути слоти тричі (ставка від 10 ₴)"
+  },
+  {
+   "type": "talk",
+   "npc": "croupier",
+   "text": "Поговори з круп'є Анжелою"
+  },
+  {
+   "type": "visit",
+   "anchor": "casino.arena_entry",
+   "text": "Спустись крізь VIP-двері до кабінету Барона",
+   "radius": 5
+  },
+  {
+   "type": "boss",
+   "target": "baron",
+   "text": "Переможи Барона 90-х «Лютого»",
+   "anchor": "casino.arena"
+  }
+ ],
+ "next": "main_13",
+ "rewards": {
+  "money": 1200,
+  "rating": 120,
+  "items": [
+   "socialrating:first_aid*2"
+  ]
+ }
+}

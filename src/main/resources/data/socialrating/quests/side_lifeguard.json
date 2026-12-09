@@ -1,0 +1,28 @@
+{
+ "title": "Небезпечний пляж",
+ "act": 0,
+ "type": "side",
+ "giver": "lifeguard",
+ "description": "Рятувальник Андрій просить допомогти.",
+ "steps": [
+  {
+   "type": "kill",
+   "target": "thug:gopnik",
+   "count": 4,
+   "text": "Прожени гопників з Оболонського пляжу",
+   "anchor": "beach.lifeguard"
+  },
+  {
+   "type": "talk",
+   "npc": "lifeguard",
+   "text": "Повернись до рятувальника"
+  }
+ ],
+ "requires": [
+  "main_06"
+ ],
+ "rewards": {
+  "money": 400,
+  "rating": 50
+ }
+}

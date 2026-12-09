@@ -1,0 +1,26 @@
+{
+ "title": "Шаурма 24/7 «У Ашота»",
+ "buy": [
+  {
+   "item": "socialrating:shawarma",
+   "price": 120
+  },
+  {
+   "item": "socialrating:borscht",
+   "price": 140
+  },
+  {
+   "item": "socialrating:coffee",
+   "price": 40
+  },
+  {
+   "item": "socialrating:kvas",
+   "price": 30
+  },
+  {
+   "item": "socialrating:pampushky",
+   "price": 35
+  }
+ ],
+ "sell": []
+}

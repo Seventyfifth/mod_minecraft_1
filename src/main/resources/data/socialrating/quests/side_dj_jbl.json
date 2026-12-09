@@ -1,0 +1,27 @@
+{
+ "title": "Звук для ефіру",
+ "act": 0,
+ "type": "side",
+ "giver": "dj",
+ "description": "Діджею потрібна колонка.",
+ "steps": [
+  {
+   "type": "item",
+   "item": "socialrating:jbl_speaker",
+   "count": 1,
+   "text": "Знайди колонку JBL (ТРЦ або ринок)"
+  },
+  {
+   "type": "talk",
+   "npc": "dj",
+   "text": "Віддай колонку діджею"
+  }
+ ],
+ "requires": [
+  "main_03"
+ ],
+ "rewards": {
+  "money": 500,
+  "rating": 70
+ }
+}

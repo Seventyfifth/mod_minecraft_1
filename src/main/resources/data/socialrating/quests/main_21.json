@@ -1,0 +1,36 @@
+{
+ "title": "Інавгурація",
+ "act": 6,
+ "type": "main",
+ "giver": "aide",
+ "description": "Місто врятоване. Залишилось одне — подякувати тому, хто це зробив.",
+ "steps": [
+  {
+   "type": "talk",
+   "npc": "aide",
+   "text": "Повернись в Офіс Президента"
+  },
+  {
+   "type": "talk",
+   "npc": "zelensky",
+   "text": "Зайди до кабінету"
+  },
+  {
+   "type": "visit",
+   "anchor": "maidan.stage",
+   "text": "Вийди на сцену Майдану",
+   "radius": 6
+  }
+ ],
+ "complete_text": "КІНЕЦЬ. Тепер ти — Почесний киянин. Місто твоє: досліджуй, працюй, грай далі!",
+ "rewards": {
+  "money": 5000,
+  "rating": 500,
+  "items": [
+   "socialrating:kyiv_cake*3"
+  ],
+  "flags": [
+   "hero"
+  ]
+ }
+}

@@ -1,0 +1,30 @@
+{
+ "title": "Пентест банкоматів",
+ "act": 0,
+ "type": "side",
+ "giver": "hacker",
+ "description": "Сєня пропонує легальний злам.",
+ "steps": [
+  {
+   "type": "event",
+   "event": "job_done:hacker",
+   "count": 1,
+   "text": "Виконай замовлення IT-фахівця (Фліппер → банкомат Привату)"
+  },
+  {
+   "type": "talk",
+   "npc": "hacker",
+   "text": "Повернись до Сєні"
+  }
+ ],
+ "requires": [
+  "main_13"
+ ],
+ "rewards": {
+  "money": 600,
+  "rating": 30,
+  "items": [
+   "socialrating:suspicious_usb"
+  ]
+ }
+}

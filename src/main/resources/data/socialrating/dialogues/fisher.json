@@ -1,0 +1,40 @@
+{
+ "hub": "hub",
+ "entry": [],
+ "nodes": {
+  "hub": {
+   "text": "Клює... ні, здалося.",
+   "choices": [
+    {
+     "text": "Бувай."
+    }
+   ]
+  },
+  "offer:side_fisher": {
+   "text": "Третій день не клює. Може, в тебе рука легка? Тримай вудку, злови трьох рибин.",
+   "choices": [
+    {
+     "text": "Спробую!",
+     "do": [
+      "start:side_fisher",
+      "give:minecraft:fishing_rod"
+     ]
+    },
+    {
+     "text": "Не зараз."
+    }
+   ]
+  },
+  "q:side_fisher:1": {
+   "text": "Ну ти даєш! Тримай гроші й сало — рибалка без сала не рибалка.",
+   "choices": [
+    {
+     "text": "Дякую!",
+     "do": [
+      "take:minecraft:cod*3"
+     ]
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,59 @@
+{
+ "title": "Троєщинський ринок",
+ "buy": [
+  {
+   "item": "socialrating:sunflower_seeds",
+   "price": 10
+  },
+  {
+   "item": "socialrating:kvas",
+   "price": 20
+  },
+  {
+   "item": "socialrating:salo",
+   "price": 55
+  },
+  {
+   "item": "socialrating:sapper_shovel",
+   "price": 300
+  },
+  {
+   "item": "minecraft:string",
+   "price": 15
+  },
+  {
+   "item": "socialrating:builder_helmet",
+   "price": 300
+  },
+  {
+   "item": "socialrating:builder_chestplate",
+   "price": 520
+  },
+  {
+   "item": "socialrating:builder_leggings",
+   "price": 450
+  },
+  {
+   "item": "socialrating:builder_boots",
+   "price": 260
+  }
+ ],
+ "sell": [
+  {
+   "item": "socialrating:gold_chain",
+   "price": 220
+  },
+  {
+   "item": "socialrating:nokia_3310",
+   "price": 110
+  },
+  {
+   "item": "socialrating:jbl_speaker",
+   "price": 160
+  },
+  {
+   "item": "minecraft:cod",
+   "price": 25
+  }
+ ]
+}

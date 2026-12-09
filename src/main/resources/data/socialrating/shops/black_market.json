@@ -1,0 +1,51 @@
+{
+ "title": "Чорний ринок «Тінь»",
+ "buy": [
+  {
+   "item": "socialrating:flipper_zero",
+   "price": 900
+  },
+  {
+   "item": "socialrating:fake_passport",
+   "price": 600
+  },
+  {
+   "item": "socialrating:bribe",
+   "price": 400
+  },
+  {
+   "item": "socialrating:borscht_grenade",
+   "price": 150
+  },
+  {
+   "item": "socialrating:baseball_bat",
+   "price": 250
+  },
+  {
+   "item": "socialrating:granny_slipper",
+   "price": 700
+  }
+ ],
+ "sell": [
+  {
+   "item": "socialrating:gold_chain",
+   "price": 250
+  },
+  {
+   "item": "socialrating:nokia_3310",
+   "price": 120
+  },
+  {
+   "item": "socialrating:jbl_speaker",
+   "price": 180
+  },
+  {
+   "item": "socialrating:suspicious_usb",
+   "price": 300
+  },
+  {
+   "item": "minecraft:paper",
+   "price": 2
+  }
+ ]
+}

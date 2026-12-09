@@ -1,0 +1,22 @@
+{
+ "title": "Буфет вокзалу",
+ "buy": [
+  {
+   "item": "socialrating:uz_tea",
+   "price": 25
+  },
+  {
+   "item": "socialrating:varenyky",
+   "price": 95
+  },
+  {
+   "item": "socialrating:pampushky",
+   "price": 35
+  },
+  {
+   "item": "socialrating:metro_token",
+   "price": 20
+  }
+ ],
+ "sell": []
+}

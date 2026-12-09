@@ -1,0 +1,29 @@
+{
+ "title": "Голуби Майдану",
+ "act": 0,
+ "type": "side",
+ "giver": "pigeon_lady",
+ "description": "Бабця Ніна годує голубів.",
+ "steps": [
+  {
+   "type": "item",
+   "item": "socialrating:sunflower_seeds",
+   "count": 8,
+   "text": "Купи 8 пачок насіння (АТБ, ринок)"
+  },
+  {
+   "type": "talk",
+   "npc": "pigeon_lady",
+   "text": "Віддай насіння бабці Ніні"
+  }
+ ],
+ "requires": [
+  "main_03"
+ ],
+ "rewards": {
+  "rating": 45,
+  "items": [
+   "socialrating:lucky_hrivnia"
+  ]
+ }
+}

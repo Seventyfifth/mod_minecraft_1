@@ -1,0 +1,14 @@
+{
+ "title": "Аптека лікарні",
+ "buy": [
+  {
+   "item": "socialrating:first_aid",
+   "price": 100
+  },
+  {
+   "item": "socialrating:compote",
+   "price": 50
+  }
+ ],
+ "sell": []
+}

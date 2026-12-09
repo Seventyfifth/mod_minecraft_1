@@ -1,0 +1,39 @@
+{
+ "title": "Шаурма — це філософія",
+ "act": 1,
+ "type": "main",
+ "giver": "ashot",
+ "description": "Ашот тримає найкращу шаурмічну біля вокзалу. Кажуть, він знає все про всіх.",
+ "steps": [
+  {
+   "type": "visit",
+   "anchor": "ashot.ashot",
+   "text": "Знайди шаурмічну «У Ашота» біля вокзалу",
+   "radius": 10
+  },
+  {
+   "type": "talk",
+   "npc": "ashot",
+   "text": "Познайомся з Ашотом"
+  },
+  {
+   "type": "event",
+   "event": "eat:shawarma",
+   "count": 1,
+   "text": "З'їж шаурму (ПКМ, як звичайну їжу)"
+  },
+  {
+   "type": "talk",
+   "npc": "ashot",
+   "text": "Скажи Ашоту, як шаурма"
+  }
+ ],
+ "next": "main_03",
+ "rewards": {
+  "money": 100,
+  "rating": 15,
+  "items": [
+   "socialrating:shawarma*2"
+  ]
+ }
+}

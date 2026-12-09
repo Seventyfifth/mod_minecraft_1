@@ -1,0 +1,21 @@
+{
+ "title": "Загублена валіза",
+ "act": 0,
+ "type": "side",
+ "giver": "cashier",
+ "description": "Касирка знайшла валізу.",
+ "steps": [
+  {
+   "type": "talk",
+   "npc": "np_operator",
+   "text": "Віднеси валізу в Нову Пошту"
+  }
+ ],
+ "requires": [
+  "main_03"
+ ],
+ "rewards": {
+  "money": 200,
+  "rating": 30
+ }
+}

@@ -1,0 +1,46 @@
+{
+ "title": "Темрява над Лівим берегом",
+ "act": 4,
+ "type": "main",
+ "giver": "engineer",
+ "description": "Світло вимикається по всьому місту. Хтось робить це навмисно.",
+ "steps": [
+  {
+   "type": "talk",
+   "npc": "engineer",
+   "text": "Поговори з інженером Валентином на ТЕЦ-5"
+  },
+  {
+   "type": "item",
+   "item": "socialrating:powerbank",
+   "count": 1,
+   "text": "Купи павербанк в АТБ (стане в пригоді в темряві)"
+  },
+  {
+   "type": "event",
+   "event": "generator",
+   "count": 1,
+   "text": "Запусти генератор біля сцени на Майдані"
+  },
+  {
+   "type": "talk",
+   "npc": "engineer",
+   "text": "Повернись до інженера"
+  },
+  {
+   "type": "boss",
+   "target": "blackout",
+   "text": "Переможи Фантома Блекауту в турбінному цеху",
+   "anchor": "tec5.arena"
+  }
+ ],
+ "next": "main_15",
+ "rewards": {
+  "money": 1300,
+  "rating": 130,
+  "items": [
+   "socialrating:first_aid*2",
+   "socialrating:energy_drink*3"
+  ]
+ }
+}

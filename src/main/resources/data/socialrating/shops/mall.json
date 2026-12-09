@@ -1,0 +1,38 @@
+{
+ "title": "ТРЦ «Гідропарк Плаза»",
+ "buy": [
+  {
+   "item": "socialrating:jbl_speaker",
+   "price": 400
+  },
+  {
+   "item": "socialrating:kyiv_cake",
+   "price": 300
+  },
+  {
+   "item": "socialrating:energy_drink",
+   "price": 70
+  },
+  {
+   "item": "socialrating:coffee",
+   "price": 50
+  },
+  {
+   "item": "socialrating:vyshyvanka_helmet",
+   "price": 600
+  },
+  {
+   "item": "socialrating:vyshyvanka_chestplate",
+   "price": 1000
+  },
+  {
+   "item": "socialrating:vyshyvanka_leggings",
+   "price": 900
+  },
+  {
+   "item": "socialrating:vyshyvanka_boots",
+   "price": 500
+  }
+ ],
+ "sell": []
+}

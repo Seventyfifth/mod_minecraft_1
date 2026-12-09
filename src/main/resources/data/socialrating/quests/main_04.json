@@ -1,0 +1,35 @@
+{
+ "title": "Під землею",
+ "act": 1,
+ "type": "main",
+ "giver": "metro_vokzalna",
+ "description": "Київ великий. Метро — найшвидший спосіб дістатися з одного кінця в інший.",
+ "steps": [
+  {
+   "type": "visit",
+   "anchor": "metro_vokzalna.turnstile",
+   "text": "Знайди станцію метро «Вокзальна»",
+   "radius": 8
+  },
+  {
+   "type": "event",
+   "event": "metro_ride",
+   "count": 1,
+   "text": "Пройди турнікет (жетон або 20 ₴), спустись і попроси чергову відвезти тебе на «Хрещатик»"
+  },
+  {
+   "type": "visit",
+   "anchor": "maidan.center",
+   "text": "Вийди на Майдан Незалежності",
+   "radius": 20
+  }
+ ],
+ "next": "main_05",
+ "rewards": {
+  "money": 120,
+  "rating": 20,
+  "items": [
+   "socialrating:metro_token*5"
+  ]
+ }
+}

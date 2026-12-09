@@ -1,0 +1,65 @@
+{
+ "hub": "hub",
+ "entry": [],
+ "nodes": {
+  "hub": {
+   "text": "Мир тобі, чадо. Свічку поставиш?",
+   "choices": [
+    {
+     "text": "Церковна лавка",
+     "do": [
+      "shop:lavra"
+     ]
+    },
+    {
+     "text": "Благослови (50 ₴)",
+     "do": [
+      "pay:50",
+      "effect:luck:600:0",
+      "rating:5"
+     ],
+     "else": "poor"
+    },
+    {
+     "text": "Бувай."
+    }
+   ]
+  },
+  "poor": {
+   "text": "Благодать безкоштовна. Іди з миром.",
+   "choices": [
+    {
+     "text": "Дякую, отче.",
+     "do": [
+      "effect:luck:120:0"
+     ]
+    }
+   ]
+  },
+  "offer:side_monk_candle": {
+   "text": "Постав свічку за мир у місті. Свічки — в лавці.",
+   "choices": [
+    {
+     "text": "Домовились!",
+     "do": [
+      "start:side_monk_candle"
+     ]
+    },
+    {
+     "text": "Не зараз."
+    }
+   ]
+  },
+  "q:side_monk_candle:1": {
+   "text": "Нехай світить. Бог бачить добрі справи — і рейтинг теж.",
+   "choices": [
+    {
+     "text": "Амінь.",
+     "do": [
+      "take:minecraft:candle"
+     ]
+    }
+   ]
+  }
+ }
+}

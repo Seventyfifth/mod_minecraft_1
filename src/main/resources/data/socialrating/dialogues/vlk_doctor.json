@@ -1,0 +1,43 @@
+{
+ "hub": "hub",
+ "entry": [],
+ "nodes": {
+  "hub": {
+   "text": "ВЛК слухає. Бронь, медогляд?",
+   "choices": [
+    {
+     "text": "Оформити бронь (1500 ₴)",
+     "do": [
+      "pay:1500",
+      "give:socialrating:draft_exemption"
+     ],
+     "if": [
+      "!item:socialrating:draft_exemption"
+     ],
+     "else": "poor"
+    },
+    {
+     "text": "Оформити бронь (рейтинг 1700+, безкоштовно)",
+     "do": [
+      "give:socialrating:draft_exemption"
+     ],
+     "if": [
+      "rating:1700",
+      "!item:socialrating:draft_exemption"
+     ]
+    },
+    {
+     "text": "Бувай."
+    }
+   ]
+  },
+  "poor": {
+   "text": "Ні грошей, ні рейтингу? Тоді на полігон, там усім раді.",
+   "choices": [
+    {
+     "text": "Зрозумів."
+    }
+   ]
+  }
+ }
+}

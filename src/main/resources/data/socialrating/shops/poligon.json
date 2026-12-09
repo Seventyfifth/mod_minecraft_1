@@ -1,0 +1,39 @@
+{
+ "title": "Каптерка сержанта",
+ "buy": [
+  {
+   "item": "minecraft:bow",
+   "price": 300
+  },
+  {
+   "item": "minecraft:arrow",
+   "price": 60,
+   "count": 16
+  },
+  {
+   "item": "socialrating:first_aid",
+   "price": 100
+  },
+  {
+   "item": "socialrating:sapper_shovel",
+   "price": 250
+  },
+  {
+   "item": "socialrating:pixel_helmet",
+   "price": 800
+  },
+  {
+   "item": "socialrating:pixel_chestplate",
+   "price": 1300
+  },
+  {
+   "item": "socialrating:pixel_leggings",
+   "price": 1100
+  },
+  {
+   "item": "socialrating:pixel_boots",
+   "price": 700
+  }
+ ],
+ "sell": []
+}

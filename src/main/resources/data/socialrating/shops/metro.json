@@ -1,0 +1,15 @@
+{
+ "title": "Каса метро",
+ "buy": [
+  {
+   "item": "socialrating:metro_token",
+   "price": 15
+  },
+  {
+   "item": "socialrating:metro_token",
+   "price": 65,
+   "count": 5
+  }
+ ],
+ "sell": []
+}

@@ -1,0 +1,30 @@
+{
+ "title": "Кава з олігархом",
+ "act": 3,
+ "type": "main",
+ "giver": "kolomoysky",
+ "description": "Щоб дістатися до Барона, потрібен банк. А в банку — він.",
+ "steps": [
+  {
+   "type": "talk",
+   "npc": "teller",
+   "text": "Відкрий рахунок у ПриватБанку біля Майдану"
+  },
+  {
+   "type": "event",
+   "event": "deposit",
+   "count": 1,
+   "text": "Поклади будь-яку суму на депозит (банкомат або смартфон → Банк)"
+  },
+  {
+   "type": "talk",
+   "npc": "kolomoysky",
+   "text": "Зайди в кабінет за касами"
+  }
+ ],
+ "next": "main_12",
+ "rewards": {
+  "money": 300,
+  "rating": 40
+ }
+}

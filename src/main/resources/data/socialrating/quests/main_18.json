@@ -1,0 +1,36 @@
+{
+ "title": "Місто — це ми",
+ "act": 5,
+ "type": "main",
+ "giver": "activist",
+ "description": "Соломія готує великий мітинг. Потрібен голос, який почують.",
+ "steps": [
+  {
+   "type": "talk",
+   "npc": "activist",
+   "text": "Поговори з Соломією на Майдані"
+  },
+  {
+   "type": "event",
+   "event": "megaphone",
+   "count": 3,
+   "text": "Виголоси три промови мегафоном (поруч мають бути люди)"
+  },
+  {
+   "type": "rating",
+   "amount": 1500,
+   "text": "Досягни соціального рейтингу 1500"
+  },
+  {
+   "type": "talk",
+   "npc": "activist",
+   "text": "Повернись до Соломії"
+  }
+ ],
+ "next": "main_19",
+ "complete_text": "Акт V завершено. Місто готове до фіналу",
+ "rewards": {
+  "money": 1000,
+  "rating": 150
+ }
+}
