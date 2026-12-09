@@ -1,9 +1,0 @@
-{
-  "type": "minecraft:crafting_shaped",
-  "pattern": ["I I", "ICI", "I I"],
-  "key": {
-    "I": { "item": "minecraft:iron_ingot" },
-    "C": { "item": "minecraft:chain" }
-  },
-  "result": { "id": "socialrating:handcuffs", "count": 1 }
-}

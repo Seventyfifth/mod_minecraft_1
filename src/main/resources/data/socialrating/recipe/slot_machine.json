@@ -1,1 +1,0 @@
-{"type":"minecraft:crafting_shaped","pattern":["GGG","GDG","GRG"],"key":{"G":{"item":"minecraft:gold_ingot"},"D":{"item":"minecraft:diamond"},"R":{"item":"minecraft:redstone"}},"result":{"id":"socialrating:slot_machine","count":1}}

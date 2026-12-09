@@ -2,25 +2,17 @@
   "schemaVersion": 1,
   "id": "socialrating",
   "version": "${version}",
-  "name": "Social Rating 3000 (Meme Mod)",
-  "description": "Мемний мод у стилі leafxup + анімації від 1-го обличчя: Соціальний Рейтинг, колектори, мікрозайми, лапа ляпаса, мемний смартфон, турбо-вейп і тапок бабусі!",
-  "authors": [
-    "Antigravity"
-  ],
+  "name": "Social Rating 3000: Місто",
+  "description": "Сюжетний мемний RPG-мод: окремий тип світу «Місто» — Київ з районами, метро, 40+ NPC, квестами, босами, економікою в гривнях і соціальним рейтингом.",
+  "authors": ["Seventyfifth", "Claude"],
   "license": "MIT",
   "icon": "assets/socialrating/icon.png",
   "environment": "*",
   "entrypoints": {
-    "main": [
-      "com.socialrating.SocialRatingMod"
-    ],
-    "client": [
-      "com.socialrating.SocialRatingClient"
-    ]
+    "main": ["com.socialrating.SocialRatingMod"],
+    "client": ["com.socialrating.SocialRatingClient"]
   },
-  "mixins": [
-    "socialrating.mixins.json"
-  ],
+  "mixins": ["socialrating.mixins.json"],
   "depends": {
     "fabricloader": ">=0.16.0",
     "minecraft": "~1.21.1",
