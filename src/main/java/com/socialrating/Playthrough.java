@@ -84,15 +84,20 @@ final class Playthrough {
                 switch (job) {
                     case "taxi" -> {
                         TaxiEntity car = ModEntities.TAXI.create(w);
+                        BlockPos start = Jobs.orderTarget(d);
+                        car.refreshPositionAndAngles(start.getX() + 0.5, start.getY(), start.getZ() + 0.5, 0, 0);
                         car.setOwner(fp.getUuid());
                         w.spawnEntity(car);
-                        fp.startRiding(car, true);
+                        boolean rode = fp.startRiding(car, true);
+                        SocialRatingMod.LOGGER.info("SR_PLAY taxi: fake player can ride = {}", rode);
                         for (int leg = 0; leg < 2 && !d.orderType.isEmpty(); leg++) {
                             BlockPos t = Jobs.orderTarget(d);
                             car.refreshPositionAndAngles(t.getX() + 0.5, t.getY(), t.getZ() + 0.5, 0, 0);
-                            car.updatePassengerPosition(fp);
-                            Jobs.checkOrder(fp);
-                            if (leg == 0 && car.getPassengerList().size() < 2) { failures++; SocialRatingMod.LOGGER.error("SR_PLAY_FAIL taxi passenger did not get in"); }
+                            fp.refreshPositionAndAngles(t.getX() + 0.5, t.getY(), t.getZ() + 0.5, 0, 0);
+                            if (rode) Jobs.checkOrder(fp); else Jobs.taxiArrived(fp, car);
+                            int npcs = (int) car.getPassengerList().stream().filter(e -> e instanceof com.socialrating.npc.CityNpcEntity).count();
+                            if (leg == 0 && npcs != 1) { failures++; SocialRatingMod.LOGGER.error("SR_PLAY_FAIL taxi passenger did not get in"); }
+                            if (leg == 1 && npcs != 0) { failures++; SocialRatingMod.LOGGER.error("SR_PLAY_FAIL taxi passenger did not get out"); }
                         }
                         fp.stopRiding();
                         car.discard();

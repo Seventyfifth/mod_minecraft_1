@@ -100,28 +100,31 @@ public final class HudOverlay {
             ctx.drawCenteredTextWithShadow(tr, Text.literal("⚡ БЛЕКАУТ"), W / 2, 7, 0xFF9AA0A8);
         }
 
-        // ---- toasts (bottom-right, above hotbar area)
-        int ty = H - 60;
+        // ---- toasts (left, under the status panel; newest on top, sliding in from the left)
+        int ty = 56;
         var it = ClientState.TOASTS.descendingIterator();
-        while (it.hasNext()) {
+        int shown = 0;
+        while (it.hasNext() && shown < 3) {
             ClientState.Toast t = it.next();
             long age = now - t.start();
             if (age > 5000) continue;
             float alpha = Math.min(1, Math.min(age / 200f, (5000 - age) / 600f));
             int a = (int) (alpha * 220);
             if (a < 10) continue;
-            List<OrderedText> body = tr.wrapLines(Text.literal(t.body()), 170);
+            List<OrderedText> body = tr.wrapLines(Text.literal(t.body()), 160);
             int th = 13 + body.size() * 10;
-            int tx = W - 186 + (int) ((1 - Math.min(1, age / 180f)) * 60);
-            ctx.fill(tx, ty - th, tx + 180, ty, (a << 24) | 0x101418);
-            ctx.fill(tx, ty - th, tx + 2, ty, (Math.min(255, a + 30) << 24) | (t.color() & 0xFFFFFF));
-            ctx.drawTextWithShadow(tr, Text.literal(t.title()), tx + 6, ty - th + 3, (Math.min(255, a + 30) << 24) | (t.color() & 0xFFFFFF));
-            int by = ty - th + 14;
+            if (ty + th > H - 70) break;
+            int tx = 4 - (int) ((1 - Math.min(1, age / 180f)) * 60);
+            ctx.fill(tx, ty, tx + 170, ty + th, (a << 24) | 0x101418);
+            ctx.fill(tx, ty, tx + 2, ty + th, (Math.min(255, a + 30) << 24) | (t.color() & 0xFFFFFF));
+            ctx.drawTextWithShadow(tr, Text.literal(t.title()), tx + 6, ty + 3, (Math.min(255, a + 30) << 24) | (t.color() & 0xFFFFFF));
+            int by = ty + 14;
             for (OrderedText l : body) {
                 ctx.drawTextWithShadow(tr, l, tx + 6, by, (Math.min(255, a + 30) << 24) | 0xE0E0E0);
                 by += 10;
             }
-            ty -= th + 4;
+            ty += th + 4;
+            shown++;
         }
         ClientState.TOASTS.removeIf(t -> now - t.start() > 5200);
 

@@ -1,5 +1,4 @@
 # name target dx dy dz yaw pitch time [flags]
-26_station_hall a:station.cashier 28 4 30 135 12 18000 hud
-27_lavra_inside a:lavra.monk 0 1 0 0 5 18000
-28_taxi a:station.taxi -6 2.5 -10 -30 20 6000 hud,job:taxi,taxi
-29_map a:station.taxi -6 2.5 -10 -30 20 6000 map
+28_taxi a:station.taxi 4 2.5 -3 -75 18 6000 hud,job:taxi,taxi
+29_map a:station.taxi 4 2.5 -3 -75 18 6000 map
+30_taxi_close a:station.taxi 4 2 -3 -75 25 6000

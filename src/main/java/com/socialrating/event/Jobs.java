@@ -326,28 +326,39 @@ public final class Jobs {
                             : "§eДовези пасажира машиною — сядь назад у таксі.");
                     return;
                 }
-                if (d.orderStage == 0) {
-                    CityNpcEntity n = ModEntities.CITY_NPC.create(w);
-                    if (n != null) {
-                        n.setup("citizen_" + w.random.nextInt(NpcDefs.CITIZEN_SKINS), car.getBlockPos(), car.getYaw());
-                        n.setCustomName(net.minecraft.text.Text.literal("Пасажир"));
-                        n.setCustomNameVisible(true);
-                        w.spawnEntity(n);
-                        n.startRiding(car, true);
-                    }
-                    d.orderStage = 1;
-                    d.orderTarget = d.orderDest;
-                    BlockPos dest = Landmarks.anchor(d.orderDest);
-                    double dist = dest == null ? 200 : Math.sqrt(dest.getSquaredDistance(p.getBlockPos()));
-                    d.orderDeadline = w.getTime() + (long) (20 * (40 + dist / 5));
-                    w.playSound(null, car.getBlockPos(), net.minecraft.sound.SoundEvents.BLOCK_IRON_DOOR_CLOSE, net.minecraft.sound.SoundCategory.NEUTRAL, 0.8f, 1.1f);
-                    Ui.toast(p, "Пасажир сів", "«Мені на " + (dest == null ? "?" : CityLayout.describe(dest)) + ", тільки швидко!»", 0xFFD34E);
-                    Hud.sync(p);
-                } else completeOrder(p);
+                taxiArrived(p, car);
             }
             default -> {
                 if (p.getBlockPos().isWithinDistance(t, 8)) completeOrder(p);
             }
+        }
+    }
+
+    /** The driver reached the current taxi point in their car: pick the passenger up, or drop them off. */
+    public static void taxiArrived(ServerPlayerEntity p, TaxiEntity car) {
+        PlayerData d = CityState.of(p);
+        ServerWorld w = p.getServerWorld();
+        if (d.orderStage == 0) {
+            CityNpcEntity n = ModEntities.CITY_NPC.create(w);
+            if (n != null) {
+                n.setup("citizen_" + w.random.nextInt(NpcDefs.CITIZEN_SKINS), car.getBlockPos(), car.getYaw());
+                n.setCustomName(net.minecraft.text.Text.literal("Пасажир"));
+                n.setCustomNameVisible(true);
+                w.spawnEntity(n);
+                n.startRiding(car, true);
+            }
+            d.orderStage = 1;
+            d.orderTarget = d.orderDest;
+            BlockPos dest = Landmarks.anchor(d.orderDest);
+            double dist = dest == null ? 200 : Math.sqrt(dest.getSquaredDistance(car.getBlockPos()));
+            d.orderDeadline = w.getTime() + (long) (20 * (40 + dist / 5));
+            w.playSound(null, car.getBlockPos(), net.minecraft.sound.SoundEvents.BLOCK_IRON_DOOR_CLOSE, net.minecraft.sound.SoundCategory.NEUTRAL, 0.8f, 1.1f);
+            Ui.toast(p, "Пасажир сів", "«Мені на " + (dest == null ? "?" : CityLayout.describe(dest)) + ", тільки швидко!»", 0xFFD34E);
+            Hud.sync(p);
+        } else {
+            for (Entity e : new ArrayList<>(car.getPassengerList()))
+                if (e instanceof CityNpcEntity n) { n.stopRiding(); n.discard(); }
+            completeOrder(p);
         }
     }
 
