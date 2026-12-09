@@ -1,28 +1,5 @@
 # name target dx dy dz yaw pitch time [flags]
-01_station_aerial lm:station 95 30 0 90 15 3000
-02_platform a:station.spawn 0 0.2 0 270 0 3000 hud
-03_maidan_aerial lm:maidan 0 45 75 180 25 3000
-04_maidan_ground a:maidan.center 0 0.6 36 180 -8 3000
-05_center_street 10,66,-120 0 0 0 180 5 3000
-06_privat lm:privat 0 30 -45 0 25 3000
-07_casino_night lm:casino -40 18 0 -90 10 18000
-08_lavra lm:lavra -45 35 -45 -45 25 3000
-09_motherland a:motherland.plaza -45 40 16 -90 10 3000
-10_tec5 lm:tec5 -70 55 -70 -45 25 3000
-11_rynok lm:rynok 0 35 -50 0 35 3000
-12_obolon 20,130,-300 0 0 0 180 25 3000
-13_podil 100,100,-140 0 0 0 180 30 3000
-14_private_sector -330,110,170 0 0 0 0 35 3000
-15_river 260,100,-120 0 0 0 0 25 3000
-16_stadium lm:stadium 0 60 -90 0 30 3000
-17_night_city 0,140,120 0 0 0 180 25 18000
-18_dialog a:station.spawn 0 0.2 0 270 0 3000 dialog:conductor
-19_phone a:station.spawn 0 0.2 0 270 0 3000 phone
-20_ashot a:ashot.ashot 4 0.2 0 90 5 6000 hud
-21_kolomoysky a:privat.kolomoysky 4 0.2 0 90 5 6000 hud
-22_veteran a:maidan.veteran -4 0.2 0 -90 5 6000 hud
-23_metro_hall a:metro_khreshchatyk.hall 0 0.2 0 90 5 6000
-24_casino_inside a:casino.croupier 6 1 0 90 15 6000
-25_platform_train a:station.spawn 7 2 0 90 12 6000
 26_station_hall a:station.cashier 28 4 30 135 12 18000 hud
 27_lavra_inside a:lavra.monk 0 1 0 0 5 18000
+28_taxi a:station.taxi -6 2.5 -10 -30 20 6000 hud,job:taxi,taxi
+29_map a:station.taxi -6 2.5 -10 -30 20 6000 map

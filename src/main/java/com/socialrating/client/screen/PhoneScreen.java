@@ -1,5 +1,8 @@
 package com.socialrating.client.screen;
 
+import com.socialrating.client.ClientState;
+import com.socialrating.world.CityLayout;
+import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
@@ -12,7 +15,7 @@ public class PhoneScreen extends SrScreen {
     private final NbtCompound d;
     private String tab;
     private int scroll = 0;
-    private static final String[][] TABS = {{"profile", "Я"}, {"quests", "Квести"}, {"job", "Робота"}, {"bank", "Банк"}};
+    private static final String[][] TABS = {{"profile", "Я"}, {"quests", "Квести"}, {"job", "Робота"}, {"bank", "Банк"}, {"map", "Карта"}};
 
     public PhoneScreen(NbtCompound data) {
         super("Дія");
@@ -31,12 +34,13 @@ public class PhoneScreen extends SrScreen {
         int x = px(), y = py();
         for (int i = 0; i < TABS.length; i++) {
             String id = TABS[i][0];
-            button((tab.equals(id) ? "§e" : "") + TABS[i][1], x + 8 + i * 51, y + 232, 49, 18, b -> { tab = id; scroll = 0; init(); });
+            button((tab.equals(id) ? "§e" : "") + TABS[i][1], x + 6 + i * 42, y + 232, 40, 18, b -> { tab = id; scroll = 0; init(); });
         }
         int bx = x + 14, by = y + 150;
         switch (tab) {
             case "job" -> {
-                button("Взяти замовлення", bx, by + 34, 94, 18, b -> act("order", ""));
+                if (d.getBoolean("hasOrder")) button("§cСкасувати", bx, by + 34, 94, 18, b -> act("cancel", ""));
+                else button("Взяти замовлення", bx, by + 34, 94, 18, b -> act("order", ""));
                 button("Зарплата", bx + 98, by + 34, 94, 18, b -> act("salary", ""));
                 if (d.getBoolean("registered")) {
                     NbtList jobs = d.getList("jobs", NbtElement.COMPOUND_TYPE);
@@ -150,8 +154,72 @@ public class PhoneScreen extends SrScreen {
                 wrap(ctx, "Депозит: +2% кожні 20 хвилин. Гроші на рахунку не забирають колектори й податкова.", tx, ty + 60, 196, 0xFF8FA0B0);
                 ctx.drawTextWithShadow(textRenderer, Text.literal("Поповнити / зняти:"), tx, py() + 138, 0xFF8FA0B0);
             }
+            case "map" -> drawMap(ctx, mouseX, mouseY);
             default -> {}
         }
+    }
+
+    // ------------------------------------------------------------------ city map
+
+    private static int districtColor(CityLayout.District d) {
+        return switch (d) {
+            case CENTER -> 0xFFB8A070; case PODIL -> 0xFFA88A6A; case PECHERSK -> 0xFF8FA0B4; case OBOLON -> 0xFF8098C0;
+            case MIXED -> 0xFF9A928A; case PRIVATE -> 0xFF84AC74; case TROYESHCHYNA -> 0xFF8C8CA4; case LEFTBANK -> 0xFF94A08C;
+            case DARNYTSIA -> 0xFFA4947C; case INDUSTRIAL -> 0xFF76766E; case FOREST -> 0xFF3E7A32; case RAILWAY -> 0xFF5E5656;
+            case RIVER -> 0xFF2E6AB8; default -> 0xFF4A5E40;
+        };
+    }
+
+    private void drawMap(DrawContext ctx, int mouseX, int mouseY) {
+        MinecraftClient mc = MinecraftClient.getInstance();
+        int cells = CityLayout.MAX - CityLayout.MIN + 1, cs = 11;
+        int ox = px() + 22, oy = py() + 38;
+        ctx.drawTextWithShadow(textRenderer, Text.literal("Карта Києва"), px() + 14, py() + 27, 0xFFFFFFFF);
+        ctx.fill(ox - 2, oy - 2, ox + cells * cs + 2, oy + cells * cs + 2, 0xFF2A2F36);
+        String hover = null;
+        for (int cx = CityLayout.MIN; cx <= CityLayout.MAX; cx++)
+            for (int cz = CityLayout.MIN; cz <= CityLayout.MAX; cz++) {
+                int x0 = ox + (cx - CityLayout.MIN) * cs, y0 = oy + (cz - CityLayout.MIN) * cs;
+                CityLayout.District dd = CityLayout.inCity(cx, cz) ? CityLayout.district(cx, cz) : CityLayout.District.OUTSIDE;
+                ctx.fill(x0 + 1, y0 + 1, x0 + cs, y0 + cs, districtColor(dd));
+                if (mouseX >= x0 && mouseX < x0 + cs && mouseY >= y0 && mouseY < y0 + cs) {
+                    CityLayout.Landmark lm = CityLayout.landmarkAt(cx, cz);
+                    hover = lm != null ? lm.title() + " · " + dd.title : dd.title;
+                }
+            }
+        for (CityLayout.Landmark lm : CityLayout.LANDMARKS.values()) {
+            int x0 = ox + (lm.cx() - CityLayout.MIN) * cs, y0 = oy + (lm.cz() - CityLayout.MIN) * cs;
+            int x1 = x0 + lm.w() * cs, y1 = y0 + lm.h() * cs;
+            ctx.fill(x0 + 2, y0 + 2, x1 - 1, y1 - 1, 0xC0EDE4C8);
+            ctx.fill(x0 + 2, y0 + 2, x1 - 1, y0 + 3, 0xFFFFD34E);
+        }
+        // targets and the player
+        NbtCompound h = ClientState.hud;
+        if (h.contains("tx")) marker(ctx, ox, oy, cs, h.getInt("tx"), h.getInt("tz"), "◆", 0xFFFFD34E);
+        if (h.contains("ox")) marker(ctx, ox, oy, cs, h.getInt("ox"), h.getInt("oz"), "⚑", 0xFF2EE06A);
+        if (mc.player != null) {
+            int[] pp = toMap(ox, oy, cs, mc.player.getX(), mc.player.getZ());
+            double yaw = Math.toRadians(mc.player.getYaw());
+            int fx = pp[0] - (int) Math.round(Math.sin(yaw) * 5), fy = pp[1] + (int) Math.round(Math.cos(yaw) * 5);
+            ctx.fill(Math.min(pp[0], fx), Math.min(pp[1], fy), Math.max(pp[0], fx) + 1, Math.max(pp[1], fy) + 1, 0xFFFFFFFF);
+            ctx.fill(pp[0] - 2, pp[1] - 2, pp[0] + 3, pp[1] + 3, 0xFF000000);
+            ctx.fill(pp[0] - 1, pp[1] - 1, pp[0] + 2, pp[1] + 2, 0xFFFF4040);
+        }
+        ctx.drawTextWithShadow(textRenderer, Text.literal("§c●§r ти  §e◆§r квест  §a⚑§r робота"), ox, oy + cells * cs + 5, 0xFFB0B8C0);
+        if (hover != null) ctx.drawTooltip(textRenderer, Text.literal(hover), mouseX, mouseY);
+    }
+
+    private static int[] toMap(int ox, int oy, int cs, double x, double z) {
+        int cells = CityLayout.MAX - CityLayout.MIN + 1;
+        int mx = ox + (int) ((x - CityLayout.MIN * CityLayout.CELL) * cs / CityLayout.CELL);
+        int my = oy + (int) ((z - CityLayout.MIN * CityLayout.CELL) * cs / CityLayout.CELL);
+        return new int[]{Math.max(ox, Math.min(ox + cells * cs - 1, mx)), Math.max(oy, Math.min(oy + cells * cs - 1, my))};
+    }
+
+    private void marker(DrawContext ctx, int ox, int oy, int cs, int x, int z, String icon, int color) {
+        int[] p = toMap(ox, oy, cs, x, z);
+        ctx.fill(p[0] - 4, p[1] - 5, p[0] + 5, p[1] + 5, 0xC0000000);
+        ctx.drawCenteredTextWithShadow(textRenderer, Text.literal(icon), p[0] + 1, p[1] - 4, color);
     }
 
     private void line(DrawContext ctx, int x, int y, String k, String v, int c) {

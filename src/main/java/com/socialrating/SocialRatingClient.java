@@ -3,6 +3,7 @@ package com.socialrating;
 import com.socialrating.client.ClientShots;
 import com.socialrating.client.ClientState;
 import com.socialrating.client.HudOverlay;
+import com.socialrating.client.Waypoints;
 import com.socialrating.client.render.HumanoidRenderer;
 import com.socialrating.client.render.Models;
 import com.socialrating.client.render.SimpleRenderers;
@@ -36,7 +37,7 @@ import java.util.HashSet;
 import java.util.Set;
 
 public class SocialRatingClient implements ClientModInitializer {
-    private static KeyBinding phoneKey, journalKey;
+    private static KeyBinding phoneKey, journalKey, mapKey;
     private static final Set<Integer> PLAYING_BIKES = new HashSet<>();
 
     @Override
@@ -44,12 +45,14 @@ public class SocialRatingClient implements ClientModInitializer {
         EntityModelLayerRegistry.registerModelLayer(Models.SHAHED, Models.ShahedModel::data);
         EntityModelLayerRegistry.registerModelLayer(Models.MISSILE, Models.MissileModel::data);
         EntityModelLayerRegistry.registerModelLayer(Models.BIKE, Models.BikeModel::data);
+        EntityModelLayerRegistry.registerModelLayer(Models.TAXI, Models.TaxiModel::data);
         EntityRendererRegistry.register(ModEntities.CITY_NPC, HumanoidRenderer::new);
         EntityRendererRegistry.register(ModEntities.THUG, HumanoidRenderer::new);
         EntityRendererRegistry.register(ModEntities.BOSS, HumanoidRenderer::new);
         EntityRendererRegistry.register(ModEntities.SHAHED, SimpleRenderers.Shahed::new);
         EntityRendererRegistry.register(ModEntities.MISSILE, SimpleRenderers.Missile::new);
         EntityRendererRegistry.register(ModEntities.BIKE, SimpleRenderers.Bike::new);
+        EntityRendererRegistry.register(ModEntities.TAXI, SimpleRenderers.Taxi::new);
 
         ClientPlayNetworking.registerGlobalReceiver(SrNet.S2C.ID, (payload, ctx) -> ctx.client().execute(() -> handle(payload.type(), payload.data())));
 
@@ -57,11 +60,14 @@ public class SocialRatingClient implements ClientModInitializer {
 
         phoneKey = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.socialrating.phone", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_P, "category.socialrating"));
         journalKey = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.socialrating.journal", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_J, "category.socialrating"));
+        mapKey = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.socialrating.map", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_M, "category.socialrating"));
+        Waypoints.init();
 
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
             if (mc.player == null) return;
             while (phoneKey.wasPressed()) SrScreen.send("open_phone", "tab", "profile");
             while (journalKey.wasPressed()) SrScreen.send("open_phone", "tab", "quests");
+            while (mapKey.wasPressed()) SrScreen.send("open_phone", "tab", "map");
             bikeMusic(mc);
         });
 

@@ -54,34 +54,20 @@ public final class HudOverlay {
             ctx.drawTextWithShadow(tr, Text.literal(h.getString("job")), x + 40, y + 27, 0xFF8FA0B0);
             if (h.getInt("debt") > 0) ctx.drawTextWithShadow(tr, Text.literal("борг " + h.getInt("debt") + " ₴"), x + 2, y + 39, 0xFFFF6060);
 
-            // ---- quest tracker (top-right)
+            // ---- quest tracker + job order tracker (top-right)
+            int ty = 6;
             if (h.contains("qTitle")) {
-                int qw = 170, qx = W - qw - 6, qy = 6;
                 boolean main = h.getBoolean("qMain");
-                List<OrderedText> lines = tr.wrapLines(Text.literal(h.getString("qStep")), qw - 8);
-                int qh = 14 + lines.size() * 10 + 12;
-                ctx.fill(qx - 4, qy - 3, qx + qw, qy + qh, 0x90101418);
-                ctx.fill(qx - 4, qy - 3, qx + qw, qy - 1, main ? 0xFFFFD34E : 0xFF55D6FF);
-                ctx.drawTextWithShadow(tr, Text.literal((main ? "◆ " : "◇ ") + h.getString("qTitle")), qx, qy + 1, main ? 0xFFFFD34E : 0xFF55D6FF);
-                int ly = qy + 13;
-                for (OrderedText l : lines) {
-                    ctx.drawTextWithShadow(tr, l, qx + 2, ly, 0xFFE8ECF0);
-                    ly += 10;
-                }
                 String extra = h.contains("qProg") ? h.getString("qProg") + "  " : "";
-                if (h.contains("tx")) {
-                    BlockPos t = new BlockPos(h.getInt("tx"), h.getInt("ty"), h.getInt("tz"));
-                    double dx = t.getX() + 0.5 - mc.player.getX(), dz = t.getZ() + 0.5 - mc.player.getZ();
-                    int dist = (int) Math.sqrt(dx * dx + dz * dz);
-                    float targetYaw = (float) (MathHelper.atan2(dz, dx) * 180 / Math.PI) - 90f;
-                    float rel = MathHelper.wrapDegrees(targetYaw - mc.player.getYaw());
-                    String[] arrows = {"↑", "↗", "→", "↘", "↓", "↙", "←", "↖"};
-                    int idx = Math.floorMod(Math.round(rel / 45f), 8);
-                    int dy = (int) (t.getY() - mc.player.getY());
-                    String vert = dist < 24 && Math.abs(dy) > 3 ? (dy > 0 ? " ▲" : " ▼") : "";
-                    extra += arrows[idx] + " " + dist + " м" + vert;
-                }
-                if (!extra.isEmpty()) ctx.drawTextWithShadow(tr, Text.literal(extra), qx + 2, ly + 1, 0xFF7CFC7C);
+                if (h.contains("tx")) extra += arrowTo(mc, h.getInt("tx"), h.getInt("ty"), h.getInt("tz"));
+                ty = tracker(ctx, tr, W, ty, (main ? "◆ " : "◇ ") + h.getString("qTitle"), h.getString("qStep"), extra,
+                        main ? 0xFFFFD34E : 0xFF55D6FF);
+            }
+            if (h.contains("oTitle")) {
+                String extra = h.contains("ox") ? arrowTo(mc, h.getInt("ox"), h.getInt("oy"), h.getInt("oz")) : "";
+                int left = h.getInt("oLeft") - (int) ((now - ClientState.hudAt) / 1000);
+                extra += left >= 0 ? "   ⏱ " + left / 60 + ":" + String.format("%02d", left % 60) : "   ⏱ запізнення";
+                tracker(ctx, tr, W, ty + 4, "⚑ " + h.getString("oTitle"), h.getString("oStep"), extra, 0xFF7CFC7C);
             }
         }
 
@@ -149,5 +135,35 @@ public final class HudOverlay {
                 ctx.fill(0, 0, W, H, a << 24);
             } else ClientState.fx = "";
         }
+    }
+
+    /** Draws one tracker box at the top-right; returns the y below it. */
+    private static int tracker(DrawContext ctx, TextRenderer tr, int W, int qy, String title, String step, String extra, int accent) {
+        int qw = 170, qx = W - qw - 6;
+        List<OrderedText> lines = tr.wrapLines(Text.literal(step), qw - 8);
+        int qh = 14 + lines.size() * 10 + (extra.isEmpty() ? 0 : 12);
+        ctx.fill(qx - 4, qy - 3, qx + qw, qy + qh, 0x90101418);
+        ctx.fill(qx - 4, qy - 3, qx + qw, qy - 1, accent);
+        ctx.drawTextWithShadow(tr, Text.literal(title), qx, qy + 1, accent);
+        int ly = qy + 13;
+        for (OrderedText l : lines) {
+            ctx.drawTextWithShadow(tr, l, qx + 2, ly, 0xFFE8ECF0);
+            ly += 10;
+        }
+        if (!extra.isEmpty()) ctx.drawTextWithShadow(tr, Text.literal(extra), qx + 2, ly + 1, 0xFF7CFC7C);
+        return qy + qh + 3;
+    }
+
+    /** "↗ 120 м ▲" towards a block, relative to where the player looks. */
+    public static String arrowTo(MinecraftClient mc, int x, int y, int z) {
+        double dx = x + 0.5 - mc.player.getX(), dz = z + 0.5 - mc.player.getZ();
+        int dist = (int) Math.sqrt(dx * dx + dz * dz);
+        float targetYaw = (float) (MathHelper.atan2(dz, dx) * 180 / Math.PI) - 90f;
+        float rel = MathHelper.wrapDegrees(targetYaw - mc.player.getYaw());
+        String[] arrows = {"↑", "↗", "→", "↘", "↓", "↙", "←", "↖"};
+        int idx = Math.floorMod(Math.round(rel / 45f), 8);
+        int dy = (int) (y - mc.player.getY());
+        String vert = dist < 24 && Math.abs(dy) > 3 ? (dy > 0 ? " ▲" : " ▼") : "";
+        return arrows[idx] + " " + dist + " м" + vert;
     }
 }

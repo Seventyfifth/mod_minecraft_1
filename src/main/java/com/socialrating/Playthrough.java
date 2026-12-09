@@ -7,7 +7,9 @@ import com.socialrating.dialogue.DialogueEngine;
 import com.socialrating.event.Bosses;
 import com.socialrating.event.Jobs;
 import com.socialrating.mob.BossEntity;
+import com.socialrating.mob.ModEntities;
 import com.socialrating.mob.ShahedEntity;
+import com.socialrating.mob.TaxiEntity;
 import com.socialrating.npc.NpcDefs;
 import com.socialrating.quest.QuestDef;
 import com.socialrating.quest.Quests;
@@ -71,12 +73,45 @@ final class Playthrough {
                 } catch (Exception e) { fail("dialogue " + npc + " #" + i, e); }
             }
         }
-        // jobs
+        // jobs: every profession takes and finishes a real order (taxi: pickup → passenger → drop-off)
         for (String job : Jobs.TITLES.keySet()) {
+            if (job.equals("none")) continue;
             try {
+                if (fp.hasVehicle()) fp.stopRiding();
                 Jobs.setProfession(fp, job);
                 Jobs.takeOrder(fp, "");
-                Jobs.completeOrder(fp);
+                if (d.orderType.isEmpty()) { failures++; SocialRatingMod.LOGGER.error("SR_PLAY_FAIL job {} gave no order", job); continue; }
+                switch (job) {
+                    case "taxi" -> {
+                        TaxiEntity car = ModEntities.TAXI.create(w);
+                        car.setOwner(fp.getUuid());
+                        w.spawnEntity(car);
+                        fp.startRiding(car, true);
+                        for (int leg = 0; leg < 2 && !d.orderType.isEmpty(); leg++) {
+                            BlockPos t = Jobs.orderTarget(d);
+                            car.refreshPositionAndAngles(t.getX() + 0.5, t.getY(), t.getZ() + 0.5, 0, 0);
+                            car.updatePassengerPosition(fp);
+                            Jobs.checkOrder(fp);
+                            if (leg == 0 && car.getPassengerList().size() < 2) { failures++; SocialRatingMod.LOGGER.error("SR_PLAY_FAIL taxi passenger did not get in"); }
+                        }
+                        fp.stopRiding();
+                        car.discard();
+                    }
+                    case "police" -> {
+                        BlockPos t = Jobs.orderTarget(d);
+                        fp.refreshPositionAndAngles(t.getX() + 0.5, t.getY(), t.getZ() + 0.5, 0, 0);
+                        Jobs.checkOrder(fp);
+                        Jobs.onThugKilled(fp);
+                    }
+                    case "hacker" -> Jobs.completeOrder(fp);
+                    default -> {
+                        BlockPos t = Jobs.orderTarget(d);
+                        fp.refreshPositionAndAngles(t.getX() + 0.5, t.getY(), t.getZ() + 0.5, 0, 0);
+                        Jobs.checkOrder(fp);
+                    }
+                }
+                if (!d.orderType.isEmpty()) { failures++; SocialRatingMod.LOGGER.error("SR_PLAY_FAIL job {} order not completed: {}", job, Jobs.step(d)); d.orderType = ""; }
+                else SocialRatingMod.LOGGER.info("SR_PLAY job {} ok", job);
                 Jobs.salary(fp);
             } catch (Exception e) { fail("job " + job, e); }
         }

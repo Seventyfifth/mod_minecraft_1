@@ -43,6 +43,8 @@ public final class PlayerData {
     public String orderTarget = "";
     public long orderDeadline = 0;
     public int orderPay = 0;
+    public int orderStage = 0;
+    public String orderDest = "";
 
     public boolean has(String flag) { return flags.contains(flag); }
 
@@ -84,6 +86,8 @@ public final class PlayerData {
         n.putString("orderTarget", orderTarget);
         n.putLong("orderDeadline", orderDeadline);
         n.putInt("orderPay", orderPay);
+        n.putInt("orderStage", orderStage);
+        n.putString("orderDest", orderDest);
         return n;
     }
 
@@ -114,6 +118,8 @@ public final class PlayerData {
         d.orderTarget = n.getString("orderTarget");
         d.orderDeadline = n.getLong("orderDeadline");
         d.orderPay = n.getInt("orderPay");
+        d.orderStage = n.getInt("orderStage");
+        d.orderDest = n.getString("orderDest");
         return d;
     }
 

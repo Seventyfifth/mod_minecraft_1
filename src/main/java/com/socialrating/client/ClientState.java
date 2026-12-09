@@ -34,8 +34,11 @@ public final class ClientState {
     // displayed money animates towards the real value
     public static float shownMoney = -1;
 
+    public static long hudAt = 0;
+
     public static void onHud(NbtCompound n) {
         hud = n;
+        hudAt = System.currentTimeMillis();
         TALK.clear();
         OFFER.clear();
         NbtList t = n.getList("talk", NbtElement.STRING_TYPE);

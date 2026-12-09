@@ -49,6 +49,18 @@ public final class Hud {
                 n.putInt("tz", t.getZ());
             }
         }
+        // active job order
+        if (!d.orderType.isEmpty()) {
+            n.putString("oTitle", Jobs.title(d.orderType) + " · " + d.orderPay + " ₴");
+            n.putString("oStep", Jobs.step(d));
+            n.putInt("oLeft", (int) ((d.orderDeadline - p.getServerWorld().getTime()) / 20));
+            BlockPos ot = Jobs.orderTarget(d);
+            if (ot != null) {
+                n.putInt("ox", ot.getX());
+                n.putInt("oy", ot.getY());
+                n.putInt("oz", ot.getZ());
+            }
+        }
         // markers above NPC heads: '?' = talk now, '!' = has a quest for you
         NbtList talk = new NbtList(), offer = new NbtList();
         for (String id : d.questStep.keySet()) {

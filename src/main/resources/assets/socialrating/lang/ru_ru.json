@@ -3,6 +3,7 @@
   "biome.socialrating.city": "Київ",
   "key.socialrating.phone": "Смартфон «Дія»",
   "key.socialrating.journal": "Журнал квестів",
+  "key.socialrating.map": "Карта міста",
   "category.socialrating": "Social Rating 3000",
   "item.socialrating.smartphone": "Смартфон «Дія»",
   "item.socialrating.metro_token": "Жетон метро",
@@ -54,6 +55,7 @@
   "item.socialrating.nokia_3310": "Nokia 3310",
   "item.socialrating.jbl_speaker": "Колонка JBL",
   "item.socialrating.shahed_core": "Серцевина Матки Шахедів",
+  "item.socialrating.taxi_keys": "Ключі від таксі «Ланос»",
   "item.socialrating.atb_helmet": "Шолом (АТБ-Тактікал)",
   "item.socialrating.atb_chestplate": "Куртка (АТБ-Тактікал)",
   "item.socialrating.atb_leggings": "Штани (АТБ-Тактікал)",
@@ -91,5 +93,6 @@
   "entity.socialrating.boss": "Бос",
   "entity.socialrating.shahed": "Шахед-136",
   "entity.socialrating.missile": "Ракета",
-  "entity.socialrating.president_bike": "Велосипед «Слуга Народу»"
+  "entity.socialrating.president_bike": "Велосипед «Слуга Народу»",
+  "entity.socialrating.taxi": "Таксі «Ланос»"
 }

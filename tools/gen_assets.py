@@ -151,6 +151,68 @@ def entities():
     box_net(img, 32, 30, 12, 2, 2, "#2A2A2A", "#2A2A2A")
     box_net(img, 28, 36, 6, 4, 4, "#C8945A", "#A87440")
     img.save(os.path.join(ET, "president_bike.png"))
+    taxi_texture()
+
+def taxi_texture():
+    """256x128 UV for Models.TaxiModel (yellow Lanos with a checker stripe)."""
+    img = Image.new("RGBA", (256, 128), (0, 0, 0, 0))
+    dr = ImageDraw.Draw(img)
+    Y, Yd, K, W, G = "#F2C200", "#C89A00", "#1A1A1A", "#F4F4F4", "#2C4A6A"
+    def rect(x, y, w, h, c):
+        if w > 0 and h > 0: dr.rectangle([x, y, x + w - 1, y + h - 1], fill=(*hexc(c), 255))
+    # body 22x8x44 at (0,0)
+    w, h, d = 22, 8, 44
+    box_net(img, 0, 0, w, h, d, Y, Y, bottom=K)
+    for side_u in (0, d + w):                      # left / right sides (d x h)
+        for i in range(0, d, 2):                   # checker stripe
+            rect(side_u + i, d + 1, 1, 1, K if (i // 2) % 2 == 0 else W)
+            rect(side_u + i + 1, d + 1, 1, 1, W if (i // 2) % 2 == 0 else K)
+            rect(side_u + i, d + 2, 1, 1, W if (i // 2) % 2 == 0 else K)
+            rect(side_u + i + 1, d + 2, 1, 1, K if (i // 2) % 2 == 0 else W)
+        rect(side_u, d + h - 1, d, 1, Yd)
+        for x in (12, 26):                         # door seams + handles
+            rect(side_u + x, d + 3, 1, 4, Yd)
+            rect(side_u + x + 3, d + 4, 2, 1, K)
+    # front (w x h): grille + headlights
+    rect(d, d, w, h, Y)
+    rect(d + 6, d + 3, 10, 3, K)
+    rect(d + 1, d + 2, 4, 2, W)
+    rect(d + w - 5, d + 2, 4, 2, W)
+    rect(d + 1, d + 6, w - 2, 1, Yd)
+    # back (w x h): tail lights + plate
+    bu = 2 * d + w
+    rect(bu + 1, d + 2, 4, 2, "#D02020")
+    rect(bu + w - 5, d + 2, 4, 2, "#D02020")
+    rect(bu + 8, d + 4, 6, 2, W)
+    # hood stripe on top
+    rect(d + 9, 0, 4, 14, Yd)
+    # cabin 20x11x24 at (0,56)
+    u, v, w, h, d = 0, 56, 20, 11, 24
+    box_net(img, u, v, w, h, d, Y, Y, bottom=K)
+    for su in (u, u + d + w):                      # side windows with pillars
+        rect(su + 2, v + d + 2, 9, 6, G)
+        rect(su + 13, v + d + 2, 9, 6, G)
+        rect(su + 3, v + d + 3, 2, 1, "#6A8AAA")
+        rect(su + 14, v + d + 3, 2, 1, "#6A8AAA")
+    rect(u + d + 1, v + d + 1, w - 2, 8, G)        # windshield (front)
+    rect(u + d + 3, v + d + 2, 3, 1, "#6A8AAA")
+    rect(u + 2 * d + w + 2, v + d + 2, w - 4, 6, G)  # rear window
+    # roof sign 8x2x4 at (96,56)
+    box_net(img, 96, 56, 8, 2, 4, "#FFE680", "#FFE680")
+    for i in range(0, 8, 2):
+        rect(96 + 4 + i, 56 + 4, 1, 1, K)
+        rect(96 + 4 + i + 1, 56 + 5, 1, 1, K)
+        rect(96 + 2 * 4 + 8 + i, 56 + 4, 1, 1, K)
+        rect(96 + 2 * 4 + 8 + i + 1, 56 + 5, 1, 1, K)
+    # bumpers 23x3x1
+    box_net(img, 136, 0, 23, 3, 1, "#3A3A3A", "#3A3A3A")
+    box_net(img, 136, 8, 23, 3, 1, "#3A3A3A", "#3A3A3A")
+    # wheels 3x7x7 at (136,16): tyre + hubcap on the side faces
+    box_net(img, 136, 16, 3, 7, 7, "#151515", "#151515")
+    for su in (136, 136 + 7 + 3):
+        rect(su + 2, 16 + 7 + 2, 3, 3, "#A0A0A0")
+        rect(su + 3, 16 + 7 + 3, 1, 1, "#606060")
+    img.save(os.path.join(ET, "taxi.png"))
 
 # ============================================================ item models
 HANDHELD = {"baseball_bat", "sapper_shovel", "tax_hammer", "golden_knuckles", "rudder_288", "cyber_battery", "jackhammer",
@@ -179,7 +241,7 @@ NAMES = {
     "golden_knuckles": "Золотий кастет", "rudder_288": "Кермо 288-ї", "cyber_battery": "Кібер-батарея", "jackhammer": "Відбійний молоток",
     "seal_stamp": "Печатка «ВІДМОВЛЕНО»", "president_mace": "Гетьманська булава", "cossack_saber": "Козацька шабля", "granny_slipper": "Бабусин тапок",
     "slap_glove": "Лапа ляпаса", "borscht_grenade": "Борщ-граната", "first_aid": "Аптечка", "gold_chain": "Золотий ланцюг", "nokia_3310": "Nokia 3310",
-    "jbl_speaker": "Колонка JBL", "shahed_core": "Серцевина Матки Шахедів",
+    "jbl_speaker": "Колонка JBL", "shahed_core": "Серцевина Матки Шахедів", "taxi_keys": "Ключі від таксі «Ланос»",
 }
 SETS = {"atb": "АТБ-Тактікал", "builder": "Будівельника", "vyshyvanka": "Вишиванка", "pixel": "«Піксель» ММ-14", "oligarch": "Олігарха", "cossack": "Кібер-Козака"}
 PIECES = {"helmet": "Шолом", "chestplate": "Куртка", "leggings": "Штани", "boots": "Черевики"}
@@ -187,11 +249,11 @@ PIECES_ALT = {"vyshyvanka": {"helmet": "Віночок", "chestplate": "Виши
               "oligarch": {"helmet": "Корона", "chestplate": "Піджак", "leggings": "Штани", "boots": "Туфлі"}}
 BLOCK_NAMES = {"slot_machine": "Ігровий автомат «777»", "metro_turnstile": "Турнікет метро", "air_defense": "Турель ППО", "atm": "Банкомат ПриватБанку",
                "generator": "Генератор", "vault_door": "Сейф", "boss_gate": "Двері боса", "mailbox": "Поштова скринька"}
-ENT = {"city_npc": "Киянин", "thug": "Хуліган", "boss": "Бос", "shahed": "Шахед-136", "missile": "Ракета", "president_bike": "Велосипед «Слуга Народу»"}
+ENT = {"city_npc": "Киянин", "thug": "Хуліган", "boss": "Бос", "shahed": "Шахед-136", "missile": "Ракета", "president_bike": "Велосипед «Слуга Народу»", "taxi": "Таксі «Ланос»"}
 
 def lang():
     L = {"generator.socialrating.city": "Місто (Social Rating 3000)", "biome.socialrating.city": "Київ",
-         "key.socialrating.phone": "Смартфон «Дія»", "key.socialrating.journal": "Журнал квестів", "category.socialrating": "Social Rating 3000"}
+         "key.socialrating.phone": "Смартфон «Дія»", "key.socialrating.journal": "Журнал квестів", "key.socialrating.map": "Карта міста", "category.socialrating": "Social Rating 3000"}
     for k, v in NAMES.items(): L[f"item.socialrating.{k}"] = v
     for s, t in SETS.items():
         for p, pn in PIECES.items():

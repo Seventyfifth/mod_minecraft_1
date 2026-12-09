@@ -35,6 +35,7 @@ public final class Phone {
         n.putString("jobTitle", Jobs.title(d.profession));
         n.putInt("jobLevel", Jobs.level(d));
         n.putString("order", Jobs.describe(d));
+        n.putBoolean("hasOrder", !d.orderType.isEmpty());
         long wait = 20L * 60 * 10 - (p.getServerWorld().getTime() - d.lastSalary);
         n.putInt("salaryIn", (int) Math.max(0, wait / 20));
         n.putBoolean("registered", d.has("diia_registered"));
@@ -90,7 +91,7 @@ public final class Phone {
                 Jobs.setProfession(p, v);
             }
             case "order" -> Jobs.takeOrder(p, "");
-            case "cancel" -> { d.orderType = ""; }
+            case "cancel" -> Jobs.cancelOrder(p);
             case "salary" -> Jobs.salary(p);
             case "deposit" -> Jobs.deposit(p, parse(v, d.uah));
             case "withdraw" -> Jobs.withdraw(p, parse(v, d.bank));

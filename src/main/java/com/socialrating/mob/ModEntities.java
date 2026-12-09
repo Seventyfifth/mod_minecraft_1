@@ -24,6 +24,8 @@ public final class ModEntities {
             EntityType.Builder.create(MissileEntity::new, SpawnGroup.MISC).dimensions(0.8f, 3.0f).maxTrackingRange(16));
     public static final EntityType<BikeEntity> BIKE = reg("president_bike",
             EntityType.Builder.create(BikeEntity::new, SpawnGroup.MISC).dimensions(0.8f, 1.2f).maxTrackingRange(10));
+    public static final EntityType<TaxiEntity> TAXI = reg("taxi",
+            EntityType.Builder.create(TaxiEntity::new, SpawnGroup.MISC).dimensions(2.0f, 1.5f).makeFireImmune().maxTrackingRange(12));
 
     private static <T extends Entity> EntityType<T> reg(String name, EntityType.Builder<T> b) {
         return Registry.register(Registries.ENTITY_TYPE, SocialRatingMod.id(name), b.build(name));
@@ -36,5 +38,6 @@ public final class ModEntities {
         FabricDefaultAttributeRegistry.register(SHAHED, ShahedEntity.createAttributes());
         FabricDefaultAttributeRegistry.register(MISSILE, MissileEntity.createAttributes());
         FabricDefaultAttributeRegistry.register(BIKE, BikeEntity.createAttributes());
+        FabricDefaultAttributeRegistry.register(TAXI, TaxiEntity.createAttributes());
     }
 }

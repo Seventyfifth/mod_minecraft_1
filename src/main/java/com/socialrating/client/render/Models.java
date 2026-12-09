@@ -21,6 +21,7 @@ public final class Models {
     public static final EntityModelLayer SHAHED = new EntityModelLayer(SocialRatingMod.id("shahed"), "main");
     public static final EntityModelLayer MISSILE = new EntityModelLayer(SocialRatingMod.id("missile"), "main");
     public static final EntityModelLayer BIKE = new EntityModelLayer(SocialRatingMod.id("president_bike"), "main");
+    public static final EntityModelLayer TAXI = new EntityModelLayer(SocialRatingMod.id("taxi"), "main");
 
     // ------------------------------------------------------------------ Shahed-136 (64x64)
 
@@ -132,6 +133,42 @@ public final class Models {
         public void setAngles(BikeEntity e, float limbAngle, float limbDistance, float age, float headYaw, float headPitch) {
             front.pitch = limbAngle * 1.4f;
             rear.pitch = limbAngle * 1.4f;
+        }
+    }
+
+    /** Yellow "Lanos" taxi: body, cabin, roof sign, bumpers, four spinning wheels. Front is -z. */
+    public static class TaxiModel extends SinglePartEntityModel<com.socialrating.mob.TaxiEntity> {
+        private final ModelPart root;
+        private final ModelPart[] wheels = new ModelPart[4];
+
+        public TaxiModel(ModelPart root) {
+            this.root = root;
+            for (int i = 0; i < 4; i++) wheels[i] = root.getChild("wheel" + i);
+        }
+
+        public static TexturedModelData data() {
+            ModelData md = new ModelData();
+            ModelPartData r = md.getRoot();
+            r.addChild("body", ModelPartBuilder.create()
+                            .uv(0, 0).cuboid(-11f, -13f, -22f, 22, 8, 44)
+                            .uv(0, 56).cuboid(-10f, -24f, -8f, 20, 11, 24)
+                            .uv(96, 56).cuboid(-4f, -26f, 1f, 8, 2, 4)
+                            .uv(136, 0).cuboid(-11.5f, -8f, -23f, 23, 3, 1)
+                            .uv(136, 8).cuboid(-11.5f, -8f, 22f, 23, 3, 1),
+                    ModelTransform.pivot(0, 24, 0));
+            float[][] pos = {{-10.5f, -14f}, {10.5f, -14f}, {-10.5f, 14f}, {10.5f, 14f}};
+            for (int i = 0; i < 4; i++)
+                r.addChild("wheel" + i, ModelPartBuilder.create().uv(136, 16).cuboid(-1.5f, -3.5f, -3.5f, 3, 7, 7),
+                        ModelTransform.pivot(pos[i][0], 20.5f, pos[i][1]));
+            return TexturedModelData.of(md, 256, 128);
+        }
+
+        @Override
+        public ModelPart getPart() { return root; }
+
+        @Override
+        public void setAngles(com.socialrating.mob.TaxiEntity e, float limbAngle, float limbDistance, float age, float headYaw, float headPitch) {
+            for (ModelPart w : wheels) w.pitch = limbAngle * 1.2f;
         }
     }
 

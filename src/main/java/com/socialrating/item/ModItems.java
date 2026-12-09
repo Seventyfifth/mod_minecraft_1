@@ -7,6 +7,7 @@ import com.socialrating.core.Econ;
 import com.socialrating.core.Ui;
 import com.socialrating.event.Phone;
 import com.socialrating.mob.BikeEntity;
+import com.socialrating.mob.TaxiEntity;
 import com.socialrating.mob.ModEntities;
 import com.socialrating.quest.Quests;
 import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
@@ -255,7 +256,34 @@ public final class ModItems {
 
         @Override
         public void appendTooltip(ItemStack stack, TooltipContext context, List<Text> tooltip, TooltipType type) {
-            tooltip.add(Text.literal("Велосипед «Слуга Народу». ПКМ по землі — поставити.\nShift+ПКМ по велосипеду — забрати.").formatted(Formatting.GRAY));
+            tooltip.add(Text.literal("Велосипед «Слуга Народу». ПКМ по землі — поставити.").formatted(Formatting.GRAY));
+            tooltip.add(Text.literal("Shift+ПКМ по велосипеду — забрати.").formatted(Formatting.GRAY));
+        }
+    });
+
+    public static final Item TAXI_KEYS = reg("taxi_keys", new Item(s().maxCount(1).rarity(Rarity.UNCOMMON)) {
+        @Override
+        public ActionResult useOnBlock(ItemUsageContext ctx) {
+            if (ctx.getWorld() instanceof ServerWorld sw && ctx.getPlayer() != null) {
+                PlayerEntity pl = ctx.getPlayer();
+                for (TaxiEntity old : sw.getEntitiesByType(ModEntities.TAXI, t -> t.ownedBy(pl) && !t.hasPassengers())) old.discard();
+                TaxiEntity t = ModEntities.TAXI.create(sw);
+                if (t != null) {
+                    Vec3d p = ctx.getHitPos();
+                    t.refreshPositionAndAngles(p.x, p.y + 0.1, p.z, ctx.getPlayerYaw(), 0);
+                    t.setOwner(pl.getUuid());
+                    sw.spawnEntity(t);
+                    sw.playSound(null, t.getBlockPos(), SoundEvents.BLOCK_IRON_DOOR_OPEN, SoundCategory.NEUTRAL, 0.8f, 1.2f);
+                    pl.sendMessage(Text.literal("§eТаксі подано! ПКМ по машині — сісти. Дивись куди їхати, W — газ, S — назад, Shift — вийти."), true);
+                }
+            }
+            return ActionResult.success(ctx.getWorld().isClient);
+        }
+
+        @Override
+        public void appendTooltip(ItemStack stack, TooltipContext context, List<Text> tooltip, TooltipType type) {
+            for (String l : "Ключі від таксі «Ланос».\nПКМ по землі — подати машину (стара зникне).\nShift+удар по порожній машині — прибрати.".split("\n"))
+                tooltip.add(Text.literal(l).formatted(Formatting.GRAY));
         }
     });
 

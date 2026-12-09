@@ -72,9 +72,26 @@ public final class ClientShots {
         if (wait == 150 && !s.flags().isEmpty()) {
             if (s.flags().startsWith("dialog:")) server.execute(() -> DialogueEngine.talk(player(server, mc), s.flags().substring(7)));
             if (s.flags().equals("phone")) server.execute(() -> Phone.open(player(server, mc), "profile"));
+            if (s.flags().contains("job:")) server.execute(() -> {
+                ServerPlayerEntity sp = player(server, mc);
+                String job = s.flags().substring(s.flags().indexOf("job:") + 4).split(",")[0];
+                com.socialrating.event.Jobs.setProfession(sp, job);
+                com.socialrating.event.Jobs.takeOrder(sp, "");
+            });
+            if (s.flags().contains("taxi")) server.execute(() -> {
+                ServerPlayerEntity sp = player(server, mc);
+                var w = server.getOverworld();
+                var car = com.socialrating.mob.ModEntities.TAXI.create(w);
+                if (car == null) return;
+                net.minecraft.util.math.Vec3d at = sp.getPos().add(sp.getRotationVector().multiply(9));
+                int y = w.getTopY(net.minecraft.world.Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(at.x), (int) Math.floor(at.z));
+                car.refreshPositionAndAngles(at.x, y, at.z, sp.getYaw() + 120, 0);
+                w.spawnEntity(car);
+            });
+            if (s.flags().contains("map")) server.execute(() -> Phone.open(player(server, mc), "map"));
         }
         if (wait == 190) {
-            mc.options.hudHidden = !s.flags().contains("hud") && !s.flags().contains("dialog") && !s.flags().equals("phone");
+            mc.options.hudHidden = !s.flags().contains("hud") && !s.flags().contains("dialog") && !s.flags().equals("phone") && !s.flags().contains("map");
         }
         if (wait == 200) {
             ScreenshotRecorder.saveScreenshot(mc.runDirectory, s.name() + ".png", mc.getFramebuffer(), t -> {});
@@ -102,7 +119,7 @@ public final class ClientShots {
         server.execute(() -> {
             ServerPlayerEntity sp = player(server, mc);
             if (sp == null) return;
-            boolean hud = s.flags().contains("hud") || s.flags().contains("dialog") || s.flags().equals("phone");
+            boolean hud = s.flags().contains("hud") || s.flags().contains("dialog") || s.flags().equals("phone") || s.flags().contains("map");
             sp.changeGameMode(hud ? GameMode.CREATIVE : GameMode.SPECTATOR);
             sp.getAbilities().flying = true;
             sp.sendAbilitiesUpdate();
