@@ -64,6 +64,30 @@ jobs:
           if grep -q "SR_SMOKE_OK" run/logs/latest.log; then echo "SMOKE PASSED"; else echo "SMOKE FAILED"; grep -n -A25 "Exception\|Error\|FATAL" run/logs/latest.log | head -150; exit 1; fi
           if grep -n "Exception" run/logs/latest.log; then echo "::warning::Exceptions found in server log"; fi
 
+      - name: Client screenshots (software GL)
+        if: contains(github.event.head_commit.message, '[shots]')
+        env:
+          LIBGL_ALWAYS_SOFTWARE: '1'
+          MESA_GL_VERSION_OVERRIDE: '4.5'
+        run: |
+          sudo apt-get install -y -qq xvfb mesa-utils libgl1-mesa-dri > /dev/null
+          mkdir -p run/saves
+          cp -r run/world run/saves/city
+          rm -f run/saves/city/session.lock
+          printf "renderDistance:10\nsimulationDistance:6\nguiScale:2\nonboardAccessibility:false\ntutorialStep:none\nskipMultiplayerWarning:true\njoinedFirstServer:true\nmaxFps:30\nnarrator:0\nsoundCategory_master:0.0\nfov:0.15\n" > run/options.txt
+          export SR_SHOTS="$PWD/ci/shots.txt"
+          xvfb-run -a -s "-screen 0 1280x720x24" timeout 1500 gradle runClient --no-daemon --args="--quickPlaySingleplayer city" > client.log 2>&1 || true
+          grep -E "SR_SHOT|ERROR|Exception" run/logs/latest.log | head -60 || tail -80 client.log
+          mkdir -p shots
+          cp run/screenshots/*.png shots/ 2>/dev/null || true
+          cp run/logs/latest.log shots/client.log 2>/dev/null || cp client.log shots/client.log
+          cd shots
+          git init -q
+          git checkout -q -b ci-shots
+          git add .
+          git -c user.name=ci -c user.email=ci@localhost commit -qm "shots ${GITHUB_SHA}"
+          git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" ci-shots
+
       - name: Upload Fabric Mod JAR artifact
         uses: actions/upload-artifact@v4
         with:

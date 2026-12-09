@@ -38,6 +38,12 @@ public final class PlayerData {
     public long wantedDecayAt = 0;
     public long lastTck = 0;
 
+    // current job order
+    public String orderType = "";
+    public String orderTarget = "";
+    public long orderDeadline = 0;
+    public int orderPay = 0;
+
     public boolean has(String flag) { return flags.contains(flag); }
 
     public int counter(String k) { return counters.getOrDefault(k, 0); }
@@ -74,6 +80,10 @@ public final class PlayerData {
         n.putLong("immunityUntil", immunityUntil);
         n.putLong("collectorsAt", collectorsAt);
         n.putLong("lastTck", lastTck);
+        n.putString("orderType", orderType);
+        n.putString("orderTarget", orderTarget);
+        n.putLong("orderDeadline", orderDeadline);
+        n.putInt("orderPay", orderPay);
         return n;
     }
 
@@ -100,6 +110,10 @@ public final class PlayerData {
         d.immunityUntil = n.getLong("immunityUntil");
         d.collectorsAt = n.getLong("collectorsAt");
         d.lastTck = n.getLong("lastTck");
+        d.orderType = n.getString("orderType");
+        d.orderTarget = n.getString("orderTarget");
+        d.orderDeadline = n.getLong("orderDeadline");
+        d.orderPay = n.getInt("orderPay");
         return d;
     }
 

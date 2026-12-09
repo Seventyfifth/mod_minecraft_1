@@ -1,0 +1,20 @@
+# name target dx dy dz yaw pitch time [flags]
+01_station_aerial lm:station 70 40 0 90 25 3000
+02_platform a:station.spawn 0 0.2 0 270 0 3000 hud
+03_maidan_aerial lm:maidan 0 45 75 180 25 3000
+04_maidan_ground a:maidan.center 0 0.6 36 180 -8 3000
+05_center_street 10,66,-120 0 0 0 180 5 3000
+06_privat lm:privat 0 30 -45 0 25 3000
+07_casino_night lm:casino -40 18 0 -90 10 18000
+08_lavra lm:lavra -45 35 -45 -45 25 3000
+09_motherland lm:motherland 0 30 -70 0 0 3000
+10_tec5 lm:tec5 -70 55 -70 -45 25 3000
+11_rynok lm:rynok 0 35 -50 0 35 3000
+12_obolon 20,130,-300 0 0 0 180 25 3000
+13_podil 100,100,-140 0 0 0 180 30 3000
+14_private_sector -330,110,170 0 0 0 0 35 3000
+15_river 260,100,-120 0 0 0 0 25 3000
+16_stadium lm:stadium 0 60 -90 0 30 3000
+17_night_city 0,140,120 0 0 0 180 25 18000
+18_dialog a:station.spawn 0 0.2 0 270 0 3000 dialog:conductor
+19_phone a:station.spawn 0 0.2 0 270 0 3000 phone
