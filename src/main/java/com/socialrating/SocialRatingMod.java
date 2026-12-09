@@ -108,6 +108,8 @@ public class SocialRatingMod implements ModInitializer {
                 .executes(c -> help(c.getSource()))
                 .then(CommandManager.literal("phone").executes(c -> { Phone.open(c.getSource().getPlayerOrThrow(), "profile"); return 1; }))
                 .then(CommandManager.literal("quests").executes(c -> { Phone.open(c.getSource().getPlayerOrThrow(), "quests"); return 1; }))
+                .then(CommandManager.literal("rebuild").executes(c -> rebuild(c.getSource(), false))
+                        .then(CommandManager.literal("confirm").executes(c -> rebuild(c.getSource(), true))))
                 .then(CommandManager.literal("skip").requires(s -> s.hasPermissionLevel(2)).executes(c -> {
                     ServerPlayerEntity p = c.getSource().getPlayerOrThrow();
                     PlayerData d = CityState.of(p);
@@ -152,11 +154,55 @@ public class SocialRatingMod implements ModInitializer {
         LOGGER.info("Social Rating 3000 initialised");
     }
 
+    private static long lastRebuild = 0;
+
+    /** /sr rebuild: re-generates the landmark (or city block) the player stands in with the current mod version. */
+    private static int rebuild(ServerCommandSource src, boolean confirm) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        ServerPlayerEntity p = src.getPlayerOrThrow();
+        net.minecraft.server.world.ServerWorld w = p.getServerWorld();
+        if (!isCityWorld(src.getServer()) || w != src.getServer().getOverworld()) {
+            src.sendError(Text.literal("Працює лише у світі «Місто»."));
+            return 0;
+        }
+        int cx = Math.floorDiv(p.getBlockX(), CityLayout.CELL), cz = Math.floorDiv(p.getBlockZ(), CityLayout.CELL);
+        CityLayout.Landmark lm = CityLayout.landmarkAt(cx, cz);
+        int x0 = lm != null ? lm.cx() : cx, z0 = lm != null ? lm.cz() : cz;
+        int x1 = lm != null ? lm.cx() + lm.w() : cx + 1, z1 = lm != null ? lm.cz() + lm.h() : cz + 1;
+        String what = lm != null ? "«" + lm.title() + "»" : "цей квартал (" + CityLayout.district(cx, cz).title + ")";
+        if (!confirm) {
+            src.sendFeedback(() -> Text.literal("§eПеребудувати " + what + " за новою версією моду?\n"
+                    + "§7Будівлі, скрині й таблички тут буде створено заново; все, що ти будував тут сам, зникне.\n"
+                    + "§7Прогрес, гроші й квести не зміняться.\n§fПідтвердь: §a/sr rebuild confirm"), false);
+            return 1;
+        }
+        long now = w.getTime();
+        if (now - lastRebuild < 20 * 15) {
+            src.sendError(Text.literal("Зачекай кілька секунд перед наступною перебудовою."));
+            return 0;
+        }
+        lastRebuild = now;
+        int ch = CityLayout.CELL / 16, n = 0;
+        for (int x = x0 * ch; x < x1 * ch; x++)
+            for (int z = z0 * ch; z < z1 * ch; z++)
+                if (com.socialrating.world.CityChunkGenerator.rebuild(w, x, z)) n++;
+        // don't leave anyone stuck inside a wall
+        for (ServerPlayerEntity pl : w.getPlayers()) {
+            if (!w.isSpaceEmpty(pl)) {
+                int y = w.getTopY(net.minecraft.world.Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, pl.getBlockX(), pl.getBlockZ());
+                pl.teleport(w, pl.getX(), y, pl.getZ(), pl.getYaw(), pl.getPitch());
+            }
+        }
+        int done = n;
+        src.sendFeedback(() -> Text.literal("§aГотово: " + what + " перебудовано (" + done + " чанків)."), true);
+        return 1;
+    }
+
     private static int help(ServerCommandSource src) {
         src.sendFeedback(() -> Text.literal("""
                 §6§lSocial Rating 3000 — Місто
                 §e/sr phone §f— смартфон «Дія»
                 §e/sr quests §f— журнал квестів
+                §e/sr rebuild §f— перебудувати місце, де стоїш, за новою версією моду
                 §7Адмін: /sr skip, /sr start <квест>, /sr money <n>, /sr rating <n>,
                 §7/sr raid, /sr blackout, /sr boss <id>, /sr tp <місце>"""), false);
         return 1;
@@ -188,6 +234,17 @@ public class SocialRatingMod implements ModInitializer {
                 for (int chz = -36; chz <= 36; chz += 3) w.getChunk(13, chz, ChunkStatus.FULL, true);
                 LOGGER.info("SR_SMOKE generated {} landmark chunks in {} ms", n, System.currentTimeMillis() - t0);
                 validate();
+                reachability(w);
+                try {
+                    CityLayout.Landmark md = CityLayout.landmark("maidan");
+                    long r0 = System.currentTimeMillis();
+                    int ok = 0;
+                    for (int dx = 0; dx < 4; dx++)
+                        if (com.socialrating.world.CityChunkGenerator.rebuild(w, (md.cx() * 64 >> 4) + 4 + dx, (md.cz() * 64 >> 4) + 4)) ok++;
+                    LOGGER.info("SR_SMOKE rebuild test: {}/4 chunks in {} ms", ok, System.currentTimeMillis() - r0);
+                } catch (Exception e) {
+                    LOGGER.error("SR_PLAY_FAIL rebuild crashed", e);
+                }
                 try {
                     Playthrough.run(w);
                 } catch (Exception e) {
@@ -202,6 +259,45 @@ public class SocialRatingMod implements ModInitializer {
                     server.stop(false);
                 }
             });
+        }
+
+        private static boolean passable(ServerWorld w, BlockPos p) {
+            var st = w.getBlockState(p);
+            var b = st.getBlock();
+            if (b instanceof net.minecraft.block.DoorBlock || b instanceof net.minecraft.block.FenceGateBlock || b instanceof net.minecraft.block.TrapdoorBlock) return true;
+            String id = net.minecraft.registry.Registries.BLOCK.getId(b).getPath();
+            if (id.equals("metro_turnstile") || id.equals("boss_gate") || id.equals("vault_door")) return true;
+            return st.getCollisionShape(w, p).isEmpty();
+        }
+
+        /** Every story NPC must stand in free space and be reachable from the open sky (not sealed in glass/walls). */
+        static void reachability(ServerWorld w) {
+            int bad = 0;
+            for (var d : com.socialrating.npc.NpcDefs.ALL.values()) {
+                BlockPos a = Landmarks.anchor(d.anchor());
+                if (a == null) continue;
+                if (!passable(w, a) || !passable(w, a.up())) {
+                    LOGGER.warn("SR_REACH npc {} stands inside a block at {} ({})", d.id(), a, w.getBlockState(a).getBlock());
+                    bad++;
+                    continue;
+                }
+                java.util.ArrayDeque<BlockPos> q = new java.util.ArrayDeque<>();
+                java.util.HashSet<Long> seen = new java.util.HashSet<>();
+                q.add(a);
+                seen.add(a.asLong());
+                boolean sky = false;
+                while (!q.isEmpty() && seen.size() < 80000) {
+                    BlockPos c = q.poll();
+                    if (c.getY() >= w.getTopY(net.minecraft.world.Heightmap.Type.MOTION_BLOCKING, c.getX(), c.getZ())) { sky = true; break; }
+                    for (net.minecraft.util.math.Direction dir : net.minecraft.util.math.Direction.values()) {
+                        BlockPos nb = c.offset(dir);
+                        if (Math.abs(nb.getX() - a.getX()) > 160 || Math.abs(nb.getZ() - a.getZ()) > 160 || nb.getY() < 0) continue;
+                        if (seen.add(nb.asLong()) && passable(w, nb)) q.add(nb);
+                    }
+                }
+                if (!sky) { LOGGER.warn("SR_REACH npc {} at {} is sealed in (explored {} cells)", d.id(), a, seen.size()); bad++; }
+            }
+            LOGGER.info("SR_REACH checked {} NPCs, problems: {}", com.socialrating.npc.NpcDefs.ALL.size(), bad);
         }
 
         /** Every quest talk step must have a dialogue node; every anchor must resolve. */

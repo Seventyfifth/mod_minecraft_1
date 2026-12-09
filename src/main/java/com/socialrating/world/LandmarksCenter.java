@@ -29,7 +29,7 @@ final class LandmarksCenter {
         A("maidan.stage", 59, 3, 104, 180);
         A("maidan.veteran", 72, 1, 56, 90);
         A("maidan.musician", 36, 1, 66, 90);
-        A("maidan.activist", 84, 1, 86, 270);
+        A("maidan.activist", 78, 1, 93, 180);
         A("maidan.generator", 46, 1, 98, 0);
         A("maidan.pigeon_lady", 28, 1, 40, 0);
         A("maidan.hotel", 59, 1, 20, 0);
@@ -233,10 +233,24 @@ final class LandmarksCenter {
         Decor.fountain(c, 30, 0, 30, 6);
         Decor.fountain(c, 88, 0, 30, 6);
         // Globus glass domes
-        c.dome(36, 0, 80, 9, 7, S(Blocks.LIGHT_BLUE_STAINED_GLASS));
-        c.dome(82, 0, 80, 9, 7, S(Blocks.LIGHT_BLUE_STAINED_GLASS));
-        c.set(36, 7, 80, S(Blocks.SEA_LANTERN));
-        c.set(82, 7, 80, S(Blocks.SEA_LANTERN));
+        for (int cx : new int[]{36, 82}) {
+            c.shell(cx, 0, 80, 9, 7, S(Blocks.LIGHT_BLUE_STAINED_GLASS));
+            int door = cx < 59 ? cx + 9 : cx - 9;     // entrance facing the column
+            c.air(door - 1, 1, 78, door + 1, 3, 82);
+            c.fill(door - 1, 0, 78, door + 1, 0, 82, S(Blocks.POLISHED_GRANITE));
+            c.set(cx, 7, 80, S(Blocks.SEA_LANTERN));
+            Decor.fountain(c, cx, 0, 80, 2);
+            for (Direction dd : Direction.Type.HORIZONTAL)
+                Decor.bench(c, cx + dd.getOffsetX() * 5, 1, 80 + dd.getOffsetZ() * 5, dd.getOpposite());
+            Decor.sign(c, door, 4, 80, cx < 59 ? Direction.EAST : Direction.WEST, "ТЦ «ГЛОБУС»", 0xFFFFFF, 0.6f, 0xC01E5AA8);
+        }
+        // Solomiya's petition table
+        c.set(80, 1, 93, S(Blocks.OAK_FENCE));
+        c.set(80, 2, 93, S(Blocks.OAK_PRESSURE_PLATE));
+        c.set(81, 1, 93, S(Blocks.OAK_FENCE));
+        c.set(81, 2, 93, S(Blocks.WHITE_CARPET));
+        Decor.flag(c, 83, 1, 94, 6);
+        Decor.sign(c, 80, 4, 93, Direction.NORTH, "ПІДПИШИ ПЕТИЦІЮ!", 0xFFD34E, 0.5f, 0xC0000000);
         c.set(46, 1, 98, com.socialrating.block.ModBlocks.GENERATOR.getDefaultState());
         // stage for the inauguration finale
         c.fill(44, 1, 98, 74, 2, 112, S(Blocks.BLACK_CONCRETE));
@@ -643,8 +657,8 @@ final class LandmarksCenter {
         }
         for (int x = 9; x < 46; x += 6) c.set(x, -9, 44, S(Blocks.SEA_LANTERN));
         // escalator down (wide stairs)
-        stairsDown(c, 25, 29, 22, 15, S(Blocks.POLISHED_DIORITE));
-        for (int i = 0; i < 15; i++) {
+        stairsDown(c, 25, 29, 22, 16, S(Blocks.POLISHED_DIORITE));
+        for (int i = 0; i < 16; i++) {
             c.set(24, -i + 1, 22 + i, S(Blocks.POLISHED_BLACKSTONE_WALL));
             c.set(30, -i + 1, 22 + i, S(Blocks.POLISHED_BLACKSTONE_WALL));
         }

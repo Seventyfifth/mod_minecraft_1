@@ -73,6 +73,41 @@ public class CityChunkGenerator extends ChunkGenerator {
         return CompletableFuture.completedFuture(chunk);
     }
 
+    /**
+     * Re-generates one already existing chunk with the current version of the city: resets it to the flat base,
+     * removes signs/frames/dropped items and paints it again. Player progress is not touched.
+     */
+    public static boolean rebuild(net.minecraft.server.world.ServerWorld w, int chunkX, int chunkZ) {
+        if (!(w.getChunkManager().getChunkGenerator() instanceof CityChunkGenerator gen)) return false;
+        int minX = chunkX << 4, minZ = chunkZ << 4;
+        net.minecraft.world.chunk.WorldChunk ch = w.getChunk(chunkX, chunkZ);
+        for (net.minecraft.block.entity.BlockEntity be : new java.util.ArrayList<>(ch.getBlockEntities().values()))
+            if (be instanceof net.minecraft.inventory.Inventory inv) inv.clear();
+        net.minecraft.util.math.Box box = new net.minecraft.util.math.Box(minX, MIN_Y, minZ, minX + 16, 320, minZ + 16);
+        for (net.minecraft.entity.Entity e : w.getOtherEntities(null, box, e -> e instanceof net.minecraft.entity.decoration.DisplayEntity
+                || e instanceof net.minecraft.entity.decoration.AbstractDecorationEntity || e instanceof net.minecraft.entity.ItemEntity
+                || e instanceof net.minecraft.entity.decoration.ArmorStandEntity))
+            e.discard();
+        BlockPos.Mutable m = new BlockPos.Mutable();
+        int flags = net.minecraft.block.Block.NOTIFY_LISTENERS | net.minecraft.block.Block.FORCE_STATE | net.minecraft.block.Block.SKIP_DROPS;
+        for (int y = SURFACE - 40; y <= SURFACE + 160; y++) {
+            BlockState s = layer(y);
+            for (int x = 0; x < 16; x++)
+                for (int z = 0; z < 16; z++) {
+                    m.set(minX + x, y, minZ + z);
+                    if (w.getBlockState(m) != s) w.setBlockState(m, s, flags);
+                }
+        }
+        try {
+            gen.paint(w, minX, minZ);
+            Lighting.interiors(w, minX, minZ);
+        } catch (Throwable t) {
+            SocialRatingMod.LOGGER.error("Rebuild failed at chunk {} {}", chunkX, chunkZ, t);
+            return false;
+        }
+        return true;
+    }
+
     @Override
     public void generateFeatures(StructureWorldAccess world, Chunk chunk, StructureAccessor structureAccessor) {
         ChunkPos cp = chunk.getPos();
@@ -89,7 +124,7 @@ public class CityChunkGenerator extends ChunkGenerator {
         }
     }
 
-    private void paint(StructureWorldAccess world, int minX, int minZ) {
+    void paint(StructureWorldAccess world, int minX, int minZ) {
         Canvas c = new Canvas(world, minX, minZ);
         int cx = Math.floorDiv(minX, CityLayout.CELL), cz = Math.floorDiv(minZ, CityLayout.CELL);
         long seed = CityLayout.cellSeed(world.getSeed(), cx, cz);

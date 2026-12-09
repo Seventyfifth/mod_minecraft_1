@@ -190,6 +190,19 @@ public final class Canvas {
                 }
     }
 
+    /** Thin (about one block) hollow half-ellipsoid; the inside is cleared. */
+    public void shell(int cx, int y, int cz, double r, double h, BlockState s) {
+        int ir = (int) Math.ceil(r), ih = (int) Math.ceil(h);
+        for (int dy = 0; dy <= ih; dy++)
+            for (int dx = -ir; dx <= ir; dx++)
+                for (int dz = -ir; dz <= ir; dz++) {
+                    double v = (dx * dx + dz * dz) / (r * r) + (dy * dy) / (h * h);
+                    double vi = (dx * dx + dz * dz) / ((r - 1.2) * (r - 1.2)) + (dy * dy) / ((h - 1.2) * (h - 1.2));
+                    if (v <= 1.0 && vi > 1.0) set(cx + dx, y + dy, cz + dz, s);
+                    else if (vi <= 1.0 && dy >= 1) set(cx + dx, y + dy, cz + dz, Blocks.AIR.getDefaultState());
+                }
+    }
+
     public boolean chance(float p) { return random.nextFloat() < p; }
 
     public int rnd(int bound) { return random.nextInt(bound); }
