@@ -22,7 +22,7 @@ jobs:
             out="${f%.*}.ogg"
             if [ ! -f "$out" ]; then
               echo "Converting $f -> $out"
-              ffmpeg -loglevel error -y -i "$f" -ac 1 -c:a libvorbis -q:a 5 "$out"
+              ffmpeg -nostdin -loglevel error -y -i "$f" -ac 1 -c:a libvorbis -q:a 5 "$out"
             fi
             rm -f "$f"
           done
