@@ -78,6 +78,7 @@ final class Playthrough {
             if (job.equals("none")) continue;
             try {
                 if (fp.hasVehicle()) fp.stopRiding();
+                fp.getInventory().clear();
                 Jobs.setProfession(fp, job);
                 net.minecraft.item.Item kitItem = switch (job) {
                     case "courier" -> com.socialrating.item.ModItems.POST_KEYS;
