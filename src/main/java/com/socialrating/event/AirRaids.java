@@ -31,6 +31,18 @@ public final class AirRaids {
     private static boolean finale = false;
     private static long endsAt = 0;
     private static final Set<UUID> SHELTERED_AT_END = new HashSet<>();
+    /** Ticks each player spent underground during the current raid. */
+    private static final java.util.Map<UUID, Integer> SHELTER_TICKS = new java.util.HashMap<>();
+    private static final Set<UUID> WARNED = new HashSet<>();
+
+    /** A quest step that needs a raid is active: then the raid comes within a minute instead of half an hour. */
+    private static boolean waitingForRaid(ServerPlayerEntity p) {
+        for (String id : Quests.activeIds(p)) {
+            var st = Quests.currentStep(p, id);
+            if (st != null && st.type.equals("event") && (st.event.equals("alarm_survived") || st.event.equals("shahed_down"))) return true;
+        }
+        return false;
+    }
 
     public static boolean active() { return active; }
 
@@ -45,6 +57,8 @@ public final class AirRaids {
         finale = isFinale;
         ServerWorld w = server.getOverworld();
         endsAt = w.getTime() + (isFinale ? 20L * 60 * 20 : 20L * 150);
+        SHELTER_TICKS.clear();
+        WARNED.clear();
         for (ServerPlayerEntity p : w.getPlayers()) {
             if (!isFinale) Ui.banner(p, "§c§lПОВІТРЯНА ТРИВОГА", "§fПрямуй в укриття або метро!");
             p.playSoundToPlayer(SoundEvents.EVENT_RAID_HORN.value(), SoundCategory.MASTER, 2f, 0.5f);
@@ -58,7 +72,7 @@ public final class AirRaids {
         ServerWorld w = server.getOverworld();
         for (ServerPlayerEntity p : w.getPlayers()) {
             Ui.banner(p, "§a§lВІДБІЙ ТРИВОГИ", "§fМожна виходити");
-            if (!finale && sheltered(p)) {
+            if (!finale && (sheltered(p) || SHELTER_TICKS.getOrDefault(p.getUuid(), 0) >= 20 * 60)) {
                 Econ.addRating(p, 15, "дисципліна під час тривоги");
                 Quests.progress(p, "event", "alarm_survived", 1);
             }
@@ -77,6 +91,13 @@ public final class AirRaids {
         if (!active) {
             boolean storyReady = false;
             for (ServerPlayerEntity p : w.getPlayers()) if (Quests.done(p, "main_05")) storyReady = true;
+            if (now % 20 == 0) for (ServerPlayerEntity p : w.getPlayers()) {
+                if (!waitingForRaid(p)) continue;
+                if (cs.nextRaid > now + 20L * 60) cs.nextRaid = now + 20L * 60;
+                if (WARNED.add(p.getUuid()))
+                    Ui.toast(p, "Радіо «Мемне FM»", "Монітори пишуть: шахеди вже летять! Тривога за хвилину — біжи в метро.", 0xFF8A1A);
+                storyReady = true;
+            }
             if (storyReady && now >= cs.nextRaid) start(server, false);
             return;
         }
@@ -102,7 +123,16 @@ public final class AirRaids {
                 }
             }
         }
-        if (now % 40 == 0) for (ServerPlayerEntity p : w.getPlayers()) if (!sheltered(p)) Econ.actionBar(p, "§c⚠ ТРИВОГА §f— у метро чи укриття безпечно");
+        if (now % 20 == 0) {
+            long left = Math.max(0, (endsAt - now) / 20);
+            String t = left / 60 + ":" + String.format("%02d", left % 60);
+            for (ServerPlayerEntity p : w.getPlayers()) {
+                if (sheltered(p)) {
+                    SHELTER_TICKS.merge(p.getUuid(), 20, Integer::sum);
+                    Econ.actionBar(p, "§a✔ Ти в укритті §7— відбій через " + t);
+                } else Econ.actionBar(p, "§c⚠ ТРИВОГА §f— спустись у метро чи укриття! Відбій через " + t);
+            }
+        }
     }
 
     public static void onDroneDown(ServerPlayerEntity killer) {
